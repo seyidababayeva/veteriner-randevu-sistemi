@@ -15,4 +15,9 @@ public class Hizmet
 
     [Range(0, 100000, ErrorMessage = "Ücret geçersiz.")]
     public decimal Ucret { get; set; }
+
+    [Display(Name = "Klinik")]
+    public int KlinikId { get; set; }
+
+    public Klinik? Klinik { get; set; }
 }
