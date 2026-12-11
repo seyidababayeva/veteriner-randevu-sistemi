@@ -32,5 +32,5 @@ public class EvcilHayvan
     // Hayvanın sahibi: Identity kullanıcısının numarası
     public string SahipId { get; set; } = string.Empty;
 
-   // public ICollection<AsiKaydi> AsiKayitlari { get; set; } = new List<AsiKaydi>();
+    public ICollection<AsiKaydi> AsiKayitlari { get; set; } = new List<AsiKaydi>();
 }
