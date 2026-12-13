@@ -6,4 +6,5 @@ public enum RandevuDurumu
     Onaylandi = 1,
     Reddedildi = 2,
     Tamamlandi = 3
+
 }

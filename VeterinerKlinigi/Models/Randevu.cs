@@ -23,11 +23,11 @@ public class Randevu
     [Display(Name = "Başlangıç")]
     public DateTime BaslangicZamani { get; set; }
 
-    // Başlangıç + hizmet süresi (çakışma kontrolünde kullanılacak)
+    // Başlangıç + hizmet süresi 
     [Display(Name = "Bitiş")]
     public DateTime BitisZamani { get; set; }
 
-    // Randevu anındaki ücret (hizmet fiyatı sonra değişse bile bu sabit kalır)
+    // Randevu anındaki ücret 
     [Column(TypeName = "decimal(10,2)")]
     public decimal Ucret { get; set; }
 
