@@ -19,11 +19,19 @@ public class Klinik
     [StringLength(20)]
     public string? Telefon { get; set; }
 
+    [Required(ErrorMessage = "Açılış saati zorunludur.")]
+    [DataType(DataType.Time)]
+    [DisplayFormat(DataFormatString = "{0:HH\\:mm}", ApplyFormatInEditMode = true)]
     [Display(Name = "Açılış Saati")]
     public TimeOnly AcilisSaati { get; set; }
 
+    [Required(ErrorMessage = "Kapanış saati zorunludur.")]
+    [DataType(DataType.Time)]
+    [DisplayFormat(DataFormatString = "{0:HH\\:mm}", ApplyFormatInEditMode = true)]
     [Display(Name = "Kapanış Saati")]
     public TimeOnly KapanisSaati { get; set; }
+
+
 
     // Bu kliniğin sunduğu hizmetler
     public ICollection<Hizmet> Hizmetler { get; set; } = new List<Hizmet>();
