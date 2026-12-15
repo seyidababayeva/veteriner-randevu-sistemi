@@ -1,52 +1,27 @@
 @model VeterinerKlinigi.Models.Hizmet
 
 @{
-    ViewData["Title"] = "Details";
+    ViewData["Title"] = "Hizmet Detayı";
 }
 
-<h1>Details</h1>
+<h1>Hizmet Detayı</h1>
+<hr />
+
+<dl class="row">
+    <dt class="col-sm-2">@Html.DisplayNameFor(hizmetKaydi => hizmetKaydi.Ad)</dt>
+    <dd class="col-sm-10">@Model.Ad</dd>
+
+    <dt class="col-sm-2">@Html.DisplayNameFor(hizmetKaydi => hizmetKaydi.SureDakika)</dt>
+    <dd class="col-sm-10">@Model.SureDakika</dd>
+
+    <dt class="col-sm-2">@Html.DisplayNameFor(hizmetKaydi => hizmetKaydi.Ucret)</dt>
+    <dd class="col-sm-10">@Model.Ucret</dd>
+
+    <dt class="col-sm-2">@Html.DisplayNameFor(hizmetKaydi => hizmetKaydi.Klinik)</dt>
+    <dd class="col-sm-10">@Model.Klinik?.Ad</dd>
+</dl>
 
 <div>
-    <h4>Hizmet</h4>
-    <hr />
-    <dl class="row">
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Ad)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Ad)
-        </dd>
-    </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.SureDakika)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.SureDakika)
-        </dd>
-    </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Ucret)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Ucret)
-        </dd>
-    </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.KlinikId)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.KlinikId)
-        </dd>
-    </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Klinik)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Klinik)
-        </dd>
-    </dl>
-</div>
-<div>
-    <a asp-action="Edit" asp-route-id="@Model?.Id">Edit</a> |
-    <a asp-action="Index">Back to List</a>
+    <a asp-action="Edit" asp-route-id="@Model.Id">Düzenle</a> |
+    <a asp-action="Index">Listeye Dön</a>
 </div>

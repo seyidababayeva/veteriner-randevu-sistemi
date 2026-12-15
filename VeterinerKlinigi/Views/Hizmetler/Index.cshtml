@@ -1,59 +1,39 @@
 @model IEnumerable<VeterinerKlinigi.Models.Hizmet>
 
 @{
-    ViewData["Title"] = "Index";
+    ViewData["Title"] = "Hizmetler";
 }
 
-<h1>Index</h1>
+<h1>Hizmetler</h1>
 
 <p>
-    <a asp-action="Create">Create New</a>
+    <a asp-action="Create">Yeni Hizmet Ekle</a>
 </p>
+
 <table class="table">
     <thead>
         <tr>
-            <th>
-                @Html.DisplayNameFor(model => model.Ad)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.SureDakika)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Ucret)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.KlinikId)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Klinik)
-            </th>
+            <th>@Html.DisplayNameFor(hizmetKaydi => hizmetKaydi.Ad)</th>
+            <th>@Html.DisplayNameFor(hizmetKaydi => hizmetKaydi.SureDakika)</th>
+            <th>@Html.DisplayNameFor(hizmetKaydi => hizmetKaydi.Ucret)</th>
+            <th>@Html.DisplayNameFor(hizmetKaydi => hizmetKaydi.Klinik)</th>
             <th></th>
         </tr>
     </thead>
     <tbody>
-@foreach (var item in Model) {
-        <tr>
-            <td>
-                @Html.DisplayFor(model => item.Ad)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.SureDakika)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.Ucret)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.KlinikId)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.Klinik)
-            </td>
-            <td>
-                <a asp-action="Edit" asp-route-id="@item.Id">Edit</a> |
-                <a asp-action="Details" asp-route-id="@item.Id">Details</a> |
-                <a asp-action="Delete" asp-route-id="@item.Id">Delete</a>
-            </td>
-        </tr>
-}
+        @foreach (var hizmet in Model)
+        {
+            <tr>
+                <td>@hizmet.Ad</td>
+                <td>@hizmet.SureDakika</td>
+                <td>@hizmet.Ucret</td>
+                <td>@hizmet.Klinik?.Ad</td>
+                <td>
+                    <a asp-action="Edit" asp-route-id="@hizmet.Id">Düzenle</a> |
+                    <a asp-action="Details" asp-route-id="@hizmet.Id">Detay</a> |
+                    <a asp-action="Delete" asp-route-id="@hizmet.Id">Sil</a>
+                </td>
+            </tr>
+        }
     </tbody>
 </table>

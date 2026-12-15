@@ -1,13 +1,12 @@
 @model VeterinerKlinigi.Models.Hizmet
 
 @{
-    ViewData["Title"] = "Create";
+    ViewData["Title"] = "Yeni Hizmet";
 }
 
-<h1>Create</h1>
-
-<h4>Hizmet</h4>
+<h1>Yeni Hizmet</h1>
 <hr />
+
 <div class="row">
     <div class="col-md-4">
         <form asp-action="Create">
@@ -33,22 +32,20 @@
 
             <div class="form-group">
                 <label asp-for="KlinikId" class="control-label"></label>
-                <input asp-for="KlinikId" class="form-control" />
+                <select asp-for="KlinikId" class="form-control" asp-items="ViewBag.KlinikSecenekleri"></select>
                 <span asp-validation-for="KlinikId" class="text-danger"></span>
             </div>
 
-            <div class="form-group">
-                <label asp-for="Klinik" class="control-label"></label>
-                <input asp-for="Klinik" class="form-control" />
-                <span asp-validation-for="Klinik" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <input type="submit" value="Create" class="btn btn-primary" />
+            <div class="form-group mt-3">
+                <input type="submit" value="Kaydet" class="btn btn-primary" />
+                <a asp-action="Index" class="btn btn-secondary">Listeye Dön</a>
             </div>
         </form>
     </div>
 </div>
 
-<div>
-    <a asp-action="Index">Back to List</a>
-</div>
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

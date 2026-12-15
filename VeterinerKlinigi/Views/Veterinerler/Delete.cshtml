@@ -1,0 +1,31 @@
+@model VeterinerKlinigi.Models.Veteriner
+
+@{
+    ViewData["Title"] = "Veteriner Sil";
+}
+
+<h1>Veteriner Hekim Sil</h1>
+<h3>Bu veteriner hekimi silmek istediğinizden emin misiniz?</h3>
+<hr />
+
+@if (ViewData["Hata"] != null)
+{
+    <div class="alert alert-danger">@ViewData["Hata"]</div>
+}
+
+<dl class="row">
+    <dt class="col-sm-2">@Html.DisplayNameFor(veterinerKaydi => veterinerKaydi.AdSoyad)</dt>
+    <dd class="col-sm-10">@Model.AdSoyad</dd>
+
+    <dt class="col-sm-2">@Html.DisplayNameFor(veterinerKaydi => veterinerKaydi.Uzmanlik)</dt>
+    <dd class="col-sm-10">@Model.Uzmanlik</dd>
+
+    <dt class="col-sm-2">@Html.DisplayNameFor(veterinerKaydi => veterinerKaydi.Klinik)</dt>
+    <dd class="col-sm-10">@Model.Klinik?.Ad</dd>
+</dl>
+
+<form asp-action="Delete">
+    <input type="hidden" asp-for="Id" />
+    <input type="submit" value="Sil" class="btn btn-danger" />
+    <a asp-action="Index" class="btn btn-secondary">Vazgeç</a>
+</form>
