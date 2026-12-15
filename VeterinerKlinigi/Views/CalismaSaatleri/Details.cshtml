@@ -1,0 +1,27 @@
+@model VeterinerKlinigi.Models.CalismaSaati
+
+@{
+    ViewData["Title"] = "Çalışma Saati Detayı";
+}
+
+<h1>Çalışma Saati Detayı</h1>
+<hr />
+
+<dl class="row">
+    <dt class="col-sm-2">@Html.DisplayNameFor(kayitSatiri => kayitSatiri.Veteriner)</dt>
+    <dd class="col-sm-10">@Model.Veteriner?.AdSoyad</dd>
+
+    <dt class="col-sm-2">@Html.DisplayNameFor(kayitSatiri => kayitSatiri.Gun)</dt>
+    <dd class="col-sm-10">@Model.GunAdi</dd>
+
+    <dt class="col-sm-2">@Html.DisplayNameFor(kayitSatiri => kayitSatiri.BaslangicSaati)</dt>
+    <dd class="col-sm-10">@(Model.BaslangicSaati.ToString("HH\\:mm"))</dd>
+
+    <dt class="col-sm-2">@Html.DisplayNameFor(kayitSatiri => kayitSatiri.BitisSaati)</dt>
+    <dd class="col-sm-10">@(Model.BitisSaati.ToString("HH\\:mm"))</dd>
+</dl>
+
+<div>
+    <a asp-action="Edit" asp-route-id="@Model.Id">Düzenle</a> |
+    <a asp-action="Index">Listeye Dön</a>
+</div>

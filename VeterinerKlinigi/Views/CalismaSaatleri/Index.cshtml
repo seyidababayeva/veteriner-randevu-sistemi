@@ -1,0 +1,39 @@
+@model IEnumerable<VeterinerKlinigi.Models.CalismaSaati>
+
+@{
+    ViewData["Title"] = "Çalışma Saatleri";
+}
+
+<h1>Çalışma Saatleri</h1>
+
+<p>
+    <a asp-action="Create">Yeni Çalışma Saati Ekle</a>
+</p>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>@Html.DisplayNameFor(kayitSatiri => kayitSatiri.Veteriner)</th>
+            <th>@Html.DisplayNameFor(kayitSatiri => kayitSatiri.Gun)</th>
+            <th>@Html.DisplayNameFor(kayitSatiri => kayitSatiri.BaslangicSaati)</th>
+            <th>@Html.DisplayNameFor(kayitSatiri => kayitSatiri.BitisSaati)</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var calismaSaati in Model)
+        {
+            <tr>
+                <td>@calismaSaati.Veteriner?.AdSoyad</td>
+                <td>@calismaSaati.GunAdi</td>
+                <td>@(calismaSaati.BaslangicSaati.ToString("HH\\:mm"))</td>
+                <td>@(calismaSaati.BitisSaati.ToString("HH\\:mm"))</td>
+                <td>
+                    <a asp-action="Edit" asp-route-id="@calismaSaati.Id">Düzenle</a> |
+                    <a asp-action="Details" asp-route-id="@calismaSaati.Id">Detay</a> |
+                    <a asp-action="Delete" asp-route-id="@calismaSaati.Id">Sil</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

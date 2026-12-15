@@ -1,0 +1,53 @@
+@model VeterinerKlinigi.Models.CalismaSaati
+
+@{
+    ViewData["Title"] = "Çalışma Saati Düzenle";
+}
+
+<h1>Çalışma Saati Düzenle</h1>
+<hr />
+
+<div class="row">
+    <div class="col-md-4">
+        <form asp-action="Edit">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            <input type="hidden" asp-for="Id" />
+
+            <div class="form-group">
+                <label asp-for="VeterinerId" class="control-label"></label>
+                <select asp-for="VeterinerId" class="form-control" asp-items="ViewBag.VeterinerSecenekleri"></select>
+                <span asp-validation-for="VeterinerId" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Gun" class="control-label"></label>
+                <select asp-for="Gun" class="form-control" asp-items="ViewBag.GunSecenekleri"></select>
+                <span asp-validation-for="Gun" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="BaslangicSaati" class="control-label"></label>
+                <input asp-for="BaslangicSaati" class="form-control" />
+                <span asp-validation-for="BaslangicSaati" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="BitisSaati" class="control-label"></label>
+                <input asp-for="BitisSaati" class="form-control" />
+                <span asp-validation-for="BitisSaati" class="text-danger"></span>
+            </div>
+
+            <div class="form-group mt-3">
+                <input type="submit" value="Kaydet" class="btn btn-primary" />
+                <a asp-action="Index" class="btn btn-secondary">Listeye Dön</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}
