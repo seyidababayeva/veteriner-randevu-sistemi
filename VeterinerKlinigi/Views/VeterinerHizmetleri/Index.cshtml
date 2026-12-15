@@ -1,0 +1,35 @@
+@model IEnumerable<VeterinerKlinigi.Models.VeterinerHizmet>
+
+@{
+    ViewData["Title"] = "Hekim Hizmetleri";
+}
+
+<h1>Hekim Hizmetleri</h1>
+
+<p>
+    <a asp-action="Create">Yeni Hekim Hizmeti Ekle</a>
+</p>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>@Html.DisplayNameFor(kayitSatiri => kayitSatiri.Veteriner)</th>
+            <th>@Html.DisplayNameFor(kayitSatiri => kayitSatiri.Hizmet)</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var eslesme in Model)
+        {
+            <tr>
+                <td>@eslesme.Veteriner?.AdSoyad</td>
+                <td>@eslesme.Hizmet?.Ad</td>
+                <td>
+                    <a asp-action="Edit" asp-route-id="@eslesme.Id">Düzenle</a> |
+                    <a asp-action="Details" asp-route-id="@eslesme.Id">Detay</a> |
+                    <a asp-action="Delete" asp-route-id="@eslesme.Id">Sil</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

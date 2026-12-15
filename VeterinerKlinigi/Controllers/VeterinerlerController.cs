@@ -13,7 +13,6 @@ public class VeterinerlerController : Controller
         _veritabani = veritabani;
     }
 
-    // Formdaki klinik seçim listesini hazırlar ("Id" arka planda giden değer, "Ad" ekranda görünen yazı).
     private void KlinikSecenekleriniHazirla(int? seciliKlinikId = null)
     {
         ViewData["KlinikSecenekleri"] = new SelectList(_veritabani.Klinikler, "Id", "Ad", seciliKlinikId);
@@ -83,8 +82,7 @@ public class VeterinerlerController : Controller
 
         if (ModelState.IsValid)
         {
-            // Kaydı veritabanından yükleyip sadece formdaki alanları kopyalıyoruz.
-            // Böylece formda olmayan KullaniciId alanı (Identity hesabı bağlantısı) silinmez.
+           
             var mevcutVeteriner = await _veritabani.Veterinerler.FindAsync(id);
             if (mevcutVeteriner == null) return NotFound();
 
@@ -129,8 +127,7 @@ public class VeterinerlerController : Controller
         }
         catch (DbUpdateException)
         {
-            // Veterinerin randevusu varsa veritabanı silmeyi reddeder (DbContext'te Restrict koymuştuk).
-            // Hata sayfası yerine silme sayfasında Türkçe bir mesaj gösteriyoruz.
+         
             var veterinerBilgisi = await _veritabani.Veterinerler
                 .AsNoTracking()
                 .Include(veterinerKaydi => veterinerKaydi.Klinik)
