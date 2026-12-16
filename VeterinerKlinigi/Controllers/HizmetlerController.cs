@@ -1,9 +1,11 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using VeterinerKlinigi.Models;
 using VeterinerKlinigi.Data;
 
+[Authorize(Roles = Roller.Admin)]
 public class HizmetlerController : Controller
 {
     private readonly VeterinerDbContext _veritabani;

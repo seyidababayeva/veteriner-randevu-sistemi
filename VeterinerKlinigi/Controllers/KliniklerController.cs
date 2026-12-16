@@ -1,9 +1,10 @@
-
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using VeterinerKlinigi.Models;
 using VeterinerKlinigi.Data;
 
+[Authorize(Roles = Roller.Admin)]
 public class KliniklerController : Controller
 {
     private readonly VeterinerDbContext _context;
@@ -13,13 +14,12 @@ public class KliniklerController : Controller
         _context = context;
     }
 
-    // GET: KLINIKS
+  
     public async Task<IActionResult> Index()    
     {
         return View(await _context.Klinikler.ToListAsync());
     }
 
-    // GET: KLINIKS/Details/5
     public async Task<IActionResult> Details(int? id)
     {
         if (id == null)
@@ -37,15 +37,13 @@ public class KliniklerController : Controller
         return View(klinik);
     }
 
-    // GET: KLINIKS/Create
+   
     public IActionResult Create()
     {
         return View();
     }
 
-    // POST: KLINIKS/Create
-    // To protect from overposting attacks, enable the specific properties you want to bind to.
-    // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
+   
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create([Bind("Id,Ad,Adres,Telefon,AcilisSaati,KapanisSaati,Hizmetler")] Klinik klinik)
@@ -59,7 +57,7 @@ public class KliniklerController : Controller
         return View(klinik);
     }
 
-    // GET: KLINIKS/Edit/5
+  
     public async Task<IActionResult> Edit(int? id)
     {
         if (id == null)
@@ -75,9 +73,7 @@ public class KliniklerController : Controller
         return View(klinik);
     }
 
-    // POST: KLINIKS/Edit/5
-    // To protect from overposting attacks, enable the specific properties you want to bind to.
-    // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
+    
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Edit(int? id, [Bind("Id,Ad,Adres,Telefon,AcilisSaati,KapanisSaati,Hizmetler")] Klinik klinik)
@@ -110,7 +106,7 @@ public class KliniklerController : Controller
         return View(klinik);
     }
 
-    // GET: KLINIKS/Delete/5
+  
     public async Task<IActionResult> Delete(int? id)
     {
         if (id == null)
@@ -128,7 +124,7 @@ public class KliniklerController : Controller
         return View(klinik);
     }
 
-    // POST: KLINIKS/Delete/5
+  
     [HttpPost, ActionName("Delete")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> DeleteConfirmed(int? id)

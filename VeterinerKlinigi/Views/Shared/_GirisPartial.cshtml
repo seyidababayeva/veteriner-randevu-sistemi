@@ -1,0 +1,28 @@
+﻿@using Microsoft.AspNetCore.Identity
+@using VeterinerKlinigi.Models
+@inject UserManager<Kullanici> KullaniciYoneticisi
+
+<ul class="navbar-nav">
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        var girisYapanKullanici = await KullaniciYoneticisi.GetUserAsync(User);
+
+        <li class="nav-item">
+            <span class="nav-link text-dark">Merhaba, @(girisYapanKullanici?.AdSoyad ?? User.Identity.Name)</span>
+        </li>
+        <li class="nav-item">
+            <form asp-controller="Hesap" asp-action="Cikis" method="post">
+                <button type="submit" class="nav-link btn btn-link text-dark">Çıkış</button>
+            </form>
+        </li>
+    }
+    else
+    {
+        <li class="nav-item">
+            <a class="nav-link text-dark" asp-controller="Hesap" asp-action="Giris">Giriş</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link text-dark" asp-controller="Hesap" asp-action="Kayit">Kayıt Ol</a>
+        </li>
+    }
+</ul>
