@@ -1,10 +1,10 @@
 @model IEnumerable<VeterinerKlinigi.Models.Veteriner>
 
 @{
-    ViewData["Title"] = "Veterinerler";
+    ViewData["Title"] = "Veteriner Hekimler";
 }
 
-<h1>Veterinerler</h1>
+<h1>Veteriner Hekimler</h1>
 
 <p>
     <a asp-action="Create">Yeni Veteriner Hekim Ekle</a>
@@ -16,6 +16,7 @@
             <th>@Html.DisplayNameFor(veterinerKaydi => veterinerKaydi.AdSoyad)</th>
             <th>@Html.DisplayNameFor(veterinerKaydi => veterinerKaydi.Uzmanlik)</th>
             <th>@Html.DisplayNameFor(veterinerKaydi => veterinerKaydi.Klinik)</th>
+            <th>Giriş Hesabı</th>
             <th></th>
         </tr>
     </thead>
@@ -26,6 +27,7 @@
                 <td>@veteriner.AdSoyad</td>
                 <td>@veteriner.Uzmanlik</td>
                 <td>@veteriner.Klinik?.Ad</td>
+                <td>@(veteriner.Hesap?.Email ?? "Hesap yok")</td>
                 <td>
                     <a asp-action="Edit" asp-route-id="@veteriner.Id">Düzenle</a> |
                     <a asp-action="Details" asp-route-id="@veteriner.Id">Detay</a> |

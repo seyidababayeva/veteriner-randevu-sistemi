@@ -1,7 +1,7 @@
-@model VeterinerKlinigi.Models.Veteriner
+@model VeterinerKlinigi.ViewModels.VeterinerOlusturViewModel
 
 @{
-    ViewData["Title"] = "Yeni Veteriner";
+    ViewData["Title"] = "Yeni Veteriner Hekim";
 }
 
 <h1>Yeni Veteriner Hekim</h1>
@@ -28,6 +28,21 @@
                 <label asp-for="KlinikId" class="control-label"></label>
                 <select asp-for="KlinikId" class="form-control" asp-items="ViewBag.KlinikSecenekleri"></select>
                 <span asp-validation-for="KlinikId" class="text-danger"></span>
+            </div>
+
+            <hr />
+            <p class="text-muted mb-2">Veteriner hekimin sisteme giriş bilgileri:</p>
+
+            <div class="form-group">
+                <label asp-for="Eposta" class="control-label"></label>
+                <input asp-for="Eposta" class="form-control" autocomplete="off" />
+                <span asp-validation-for="Eposta" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Sifre" class="control-label"></label>
+                <input asp-for="Sifre" class="form-control" autocomplete="new-password" />
+                <span asp-validation-for="Sifre" class="text-danger"></span>
             </div>
 
             <div class="form-group mt-3">
