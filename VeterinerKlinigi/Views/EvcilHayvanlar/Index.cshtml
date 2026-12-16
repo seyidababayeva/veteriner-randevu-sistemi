@@ -1,0 +1,57 @@
+﻿@model IEnumerable<VeterinerKlinigi.Models.EvcilHayvan>
+
+@{
+    bool adminMi = User.IsInRole("Admin");
+    ViewData["Title"] = adminMi ? "Evcil Hayvanlar" : "Evcil Hayvanlarım";
+}
+
+<h1>@ViewData["Title"]</h1>
+
+<p>
+    <a asp-action="Create">Yeni Evcil Hayvan Ekle</a>
+</p>
+
+@if (!Model.Any())
+{
+    <p class="text-muted">Henüz kayıtlı evcil hayvan yok.</p>
+}
+else
+{
+    <table class="table">
+        <thead>
+            <tr>
+                <th>@Html.DisplayNameFor(hayvanKaydi => hayvanKaydi.Ad)</th>
+                <th>@Html.DisplayNameFor(hayvanKaydi => hayvanKaydi.Tur)</th>
+                <th>@Html.DisplayNameFor(hayvanKaydi => hayvanKaydi.Irk)</th>
+                <th>@Html.DisplayNameFor(hayvanKaydi => hayvanKaydi.DogumTarihi)</th>
+                <th>@Html.DisplayNameFor(hayvanKaydi => hayvanKaydi.Kilo)</th>
+                @if (adminMi)
+                {
+                    <th>@Html.DisplayNameFor(hayvanKaydi => hayvanKaydi.Sahip)</th>
+                }
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var hayvan in Model)
+            {
+                <tr>
+                    <td>@hayvan.Ad</td>
+                    <td>@hayvan.Tur</td>
+                    <td>@hayvan.Irk</td>
+                    <td>@hayvan.DogumTarihi.ToString("dd.MM.yyyy")</td>
+                    <td>@hayvan.Kilo kg</td>
+                    @if (adminMi)
+                    {
+                        <td>@hayvan.Sahip?.AdSoyad</td>
+                    }
+                    <td>
+                        <a asp-action="Edit" asp-route-id="@hayvan.Id">Düzenle</a> |
+                        <a asp-action="Details" asp-route-id="@hayvan.Id">Detay</a> |
+                        <a asp-action="Delete" asp-route-id="@hayvan.Id">Sil</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

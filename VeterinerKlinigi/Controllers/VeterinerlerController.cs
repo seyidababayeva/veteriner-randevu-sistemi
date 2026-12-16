@@ -19,13 +19,13 @@ public class VeterinerlerController : Controller
         _kullaniciYoneticisi = kullaniciYoneticisi;
     }
 
-    // Formdaki klinik seçim listesini hazırlar ("Id" arka planda giden değer, "Ad" ekranda görünen yazı).
+  
     private void KlinikSecenekleriniHazirla(int? seciliKlinikId = null)
     {
         ViewData["KlinikSecenekleri"] = new SelectList(_veritabani.Klinikler, "Id", "Ad", seciliKlinikId);
     }
 
-    // Identity'nin İngilizce hata mesajlarını Türkçeye çevirir.
+    
     private static string HataMesajiniCevir(IdentityError hata) => hata.Code switch
     {
         "DuplicateUserName" or "DuplicateEmail" => "Bu e-posta adresiyle zaten bir hesap var.",
@@ -34,7 +34,7 @@ public class VeterinerlerController : Controller
         _ => hata.Description
     };
 
-    // GET: Veterinerler (liste sayfası)
+
     public async Task<IActionResult> Index()
     {
         var veterinerler = _veritabani.Veterinerler
@@ -43,7 +43,6 @@ public class VeterinerlerController : Controller
         return View(await veterinerler.ToListAsync());
     }
 
-    // GET: Veterinerler/Details/5 (detay sayfası)
     public async Task<IActionResult> Details(int? id)
     {
         if (id == null) return NotFound();
@@ -56,14 +55,13 @@ public class VeterinerlerController : Controller
         return View(veteriner);
     }
 
-    // GET: Veterinerler/Create (boş form)
+   
     public IActionResult Create()
     {
         KlinikSecenekleriniHazirla();
         return View(new VeterinerOlusturViewModel());
     }
 
-    // POST: Veterinerler/Create (hekimi ve giriş hesabını birlikte oluşturur)
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(VeterinerOlusturViewModel formBilgileri)
@@ -77,7 +75,7 @@ public class VeterinerlerController : Controller
 
         if (ModelState.IsValid)
         {
-            // 1. Giriş hesabını oluştur (şifre hash'lenerek saklanır).
+            
             var yeniHesap = new Kullanici
             {
                 UserName = formBilgileri.Eposta,
@@ -89,10 +87,9 @@ public class VeterinerlerController : Controller
             var hesapSonucu = await _kullaniciYoneticisi.CreateAsync(yeniHesap, formBilgileri.Sifre);
             if (hesapSonucu.Succeeded)
             {
-                // 2. Hesaba Veteriner rolünü ver.
+               
                 await _kullaniciYoneticisi.AddToRoleAsync(yeniHesap, Roller.Veteriner);
 
-                // 3. Hekim kaydını oluştur ve hesaba bağla.
                 var veteriner = new Veteriner
                 {
                     AdSoyad = formBilgileri.AdSoyad,
@@ -109,7 +106,7 @@ public class VeterinerlerController : Controller
                 }
                 catch
                 {
-                    // Hekim kaydı başarısız olduysa açtığımız hesabı da geri alıyoruz, sahipsiz hesap kalmasın.
+                  
                     _veritabani.Entry(veteriner).State = EntityState.Detached;
                     await _kullaniciYoneticisi.DeleteAsync(yeniHesap);
                     throw;
@@ -126,7 +123,7 @@ public class VeterinerlerController : Controller
         return View(formBilgileri);
     }
 
-    // GET: Veterinerler/Edit/5 (düzenleme formu)
+   
     public async Task<IActionResult> Edit(int? id)
     {
         if (id == null) return NotFound();
@@ -138,7 +135,6 @@ public class VeterinerlerController : Controller
         return View(veteriner);
     }
 
-    // POST: Veterinerler/Edit/5 (değişiklikleri kaydet)
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Edit(int id, [Bind("Id,AdSoyad,Uzmanlik,KlinikId")] Veteriner veteriner)
@@ -147,8 +143,7 @@ public class VeterinerlerController : Controller
 
         if (ModelState.IsValid)
         {
-            // Kaydı veritabanından yükleyip sadece formdaki alanları kopyalıyoruz,
-            // böylece formda olmayan KullaniciId (hesap bağlantısı) silinmez.
+           
             var mevcutVeteriner = await _veritabani.Veterinerler.FindAsync(id);
             if (mevcutVeteriner == null) return NotFound();
 
@@ -156,7 +151,6 @@ public class VeterinerlerController : Controller
             mevcutVeteriner.Uzmanlik = veteriner.Uzmanlik;
             mevcutVeteriner.KlinikId = veteriner.KlinikId;
 
-            // Hekimin giriş hesabı varsa, menüde görünen adı da güncelleyelim.
             if (mevcutVeteriner.KullaniciId != null)
             {
                 var hesap = await _kullaniciYoneticisi.FindByIdAsync(mevcutVeteriner.KullaniciId);
@@ -175,7 +169,7 @@ public class VeterinerlerController : Controller
         return View(veteriner);
     }
 
-    // GET: Veterinerler/Delete/5 ("emin misiniz?" sayfası)
+    
     public async Task<IActionResult> Delete(int? id)
     {
         if (id == null) return NotFound();
@@ -188,7 +182,6 @@ public class VeterinerlerController : Controller
         return View(veteriner);
     }
 
-    // POST: Veterinerler/Delete/5 (silmeyi onayla)
     [HttpPost, ActionName("Delete")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> DeleteConfirmed(int id)
@@ -205,7 +198,7 @@ public class VeterinerlerController : Controller
         }
         catch (DbUpdateException)
         {
-            // Veterinerin randevuları varsa veritabanı silmeyi reddeder (DbContext'te Restrict koymuştuk).
+           
             var veterinerBilgisi = await _veritabani.Veterinerler
                 .AsNoTracking()
                 .Include(veterinerKaydi => veterinerKaydi.Klinik)
@@ -215,7 +208,7 @@ public class VeterinerlerController : Controller
             return View("Delete", veterinerBilgisi);
         }
 
-        // Hekim silindi, giriş hesabı da boşta kalmasın.
+       
         if (bagliHesapId != null)
         {
             var hesap = await _kullaniciYoneticisi.FindByIdAsync(bagliHesapId);

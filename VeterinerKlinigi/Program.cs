@@ -1,8 +1,13 @@
+using System.Globalization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using VeterinerKlinigi.Data;
 using VeterinerKlinigi.Models;
 
+
+var uygulamaKulturu = new CultureInfo("en-US");
+CultureInfo.DefaultThreadCurrentCulture = uygulamaKulturu;
+CultureInfo.DefaultThreadCurrentUICulture = uygulamaKulturu;
 var builder = WebApplication.CreateBuilder(args);
 
 // PostgreSQL'de DateTime alanlarıyla ilgili hata almamak için kullandim

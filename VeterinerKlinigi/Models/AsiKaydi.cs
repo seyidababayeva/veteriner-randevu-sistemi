@@ -9,6 +9,7 @@ public class AsiKaydi
     [Display(Name = "Evcil Hayvan")]
     public int EvcilHayvanId { get; set; }
 
+    [Display(Name = "Evcil Hayvan")]
     public EvcilHayvan? EvcilHayvan { get; set; }
 
     [Required(ErrorMessage = "Aşı adı zorunludur.")]
@@ -16,11 +17,12 @@ public class AsiKaydi
     [Display(Name = "Aşı Adı")]
     public string AsiAdi { get; set; } = string.Empty;
 
-    [Display(Name = "Yapılma Tarihi")]
+    [Required(ErrorMessage = "Yapılma tarihi zorunludur.")]
     [DataType(DataType.Date)]
+    [Display(Name = "Yapılma Tarihi")]
     public DateOnly YapilmaTarihi { get; set; }
 
-    [Display(Name = "Sonraki Doz Tarihi")]
     [DataType(DataType.Date)]
+    [Display(Name = "Sonraki Doz Tarihi")]
     public DateOnly? SonrakiDozTarihi { get; set; }
 }

@@ -1,0 +1,69 @@
+﻿@model IEnumerable<VeterinerKlinigi.Models.AsiKaydi>
+
+@{
+    ViewData["Title"] = "Aşı Kayıtları";
+    bool tumKayitlar = User.IsInRole("Admin") || User.IsInRole("Veteriner");
+    var bugun = DateOnly.FromDateTime(DateTime.Today);
+}
+
+<h1>Aşı Kayıtları</h1>
+
+<p>
+    <a asp-action="Create">Yeni Aşı Kaydı Ekle</a>
+</p>
+
+@if (!Model.Any())
+{
+    <p class="text-muted">Henüz aşı kaydı yok.</p>
+}
+else
+{
+    <table class="table">
+        <thead>
+            <tr>
+                <th>@Html.DisplayNameFor(asiSatiri => asiSatiri.EvcilHayvan)</th>
+                @if (tumKayitlar)
+                {
+                    <th>Sahip</th>
+                }
+                <th>@Html.DisplayNameFor(asiSatiri => asiSatiri.AsiAdi)</th>
+                <th>@Html.DisplayNameFor(asiSatiri => asiSatiri.YapilmaTarihi)</th>
+                <th>@Html.DisplayNameFor(asiSatiri => asiSatiri.SonrakiDozTarihi)</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var asiKaydi in Model)
+            {
+                <tr>
+                    <td>@asiKaydi.EvcilHayvan?.Ad</td>
+                    @if (tumKayitlar)
+                    {
+                        <td>@asiKaydi.EvcilHayvan?.Sahip?.AdSoyad</td>
+                    }
+                    <td>@asiKaydi.AsiAdi</td>
+                    <td>@asiKaydi.YapilmaTarihi.ToString("dd.MM.yyyy")</td>
+                    <td>
+                        @if (asiKaydi.SonrakiDozTarihi is DateOnly sonrakiDoz)
+                        {
+                            @sonrakiDoz.ToString("dd.MM.yyyy")
+                            @if (sonrakiDoz < bugun)
+                            {
+                                <span class="badge text-bg-danger">Gecikmiş</span>
+                            }
+                        }
+                        else
+                        {
+                            <span class="text-muted">-</span>
+                        }
+                    </td>
+                    <td>
+                        <a asp-action="Edit" asp-route-id="@asiKaydi.Id">Düzenle</a> |
+                        <a asp-action="Details" asp-route-id="@asiKaydi.Id">Detay</a> |
+                        <a asp-action="Delete" asp-route-id="@asiKaydi.Id">Sil</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

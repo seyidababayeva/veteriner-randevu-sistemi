@@ -1,0 +1,59 @@
+﻿@model VeterinerKlinigi.Models.EvcilHayvan
+
+@{
+    ViewData["Title"] = "Evcil Hayvan Düzenle";
+}
+
+<h1>Evcil Hayvan Düzenle</h1>
+<hr />
+
+<div class="row">
+    <div class="col-md-4">
+        <form asp-action="Edit">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            <input type="hidden" asp-for="Id" />
+
+            <div class="form-group">
+                <label asp-for="Ad" class="control-label"></label>
+                <input asp-for="Ad" class="form-control" autocomplete="off" />
+                <span asp-validation-for="Ad" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Tur" class="control-label"></label>
+                <input asp-for="Tur" class="form-control" autocomplete="off" />
+                <span asp-validation-for="Tur" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Irk" class="control-label"></label>
+                <input asp-for="Irk" class="form-control" autocomplete="off" />
+                <span asp-validation-for="Irk" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="DogumTarihi" class="control-label"></label>
+                <input asp-for="DogumTarihi" class="form-control" />
+                <span asp-validation-for="DogumTarihi" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Kilo" class="control-label"></label>
+                <input asp-for="Kilo" class="form-control" type="number" step="any" />
+                <span asp-validation-for="Kilo" class="text-danger"></span>
+            </div>
+
+            <div class="form-group mt-3">
+                <input type="submit" value="Kaydet" class="btn btn-primary" />
+                <a asp-action="Index" class="btn btn-secondary">Listeye Dön</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}
