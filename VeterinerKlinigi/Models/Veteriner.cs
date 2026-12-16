@@ -21,9 +21,8 @@ public class Veteriner
 
     public Klinik? Klinik { get; set; }
 
-    // Giriş yapan kullanıcıyla bağlantı (Identity kurulunca doldurulacak)
     public string? KullaniciId { get; set; }
-
+    public Kullanici? Hesap { get; set; }
     public ICollection<VeterinerHizmet> VeterinerHizmetleri { get; set; } = new List<VeterinerHizmet>();
 
     public ICollection<CalismaSaati> CalismaSaatleri { get; set; } = new List<CalismaSaati>();

@@ -1,9 +1,11 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using VeterinerKlinigi.Models;
 
 namespace VeterinerKlinigi.Data;
 
-public class VeterinerDbContext : DbContext
+public class VeterinerDbContext : IdentityDbContext<Kullanici>
 {
     public VeterinerDbContext(DbContextOptions<VeterinerDbContext> options) : base(options)
     {
@@ -20,17 +22,43 @@ public class VeterinerDbContext : DbContext
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        
         base.OnModelCreating(modelBuilder);
 
-        // Aynı veteriner aynı hizmete iki kez eklenemesin
-        modelBuilder.Entity<VeterinerHizmet>().HasIndex(vh => new { vh.VeterinerId, vh.HizmetId }).IsUnique();
+    
+        modelBuilder.Entity<Kullanici>().ToTable("Kullanicilar");
+        modelBuilder.Entity<IdentityRole>().ToTable("Roller");
+        modelBuilder.Entity<IdentityUserRole<string>>().ToTable("KullaniciRolleri");
+        modelBuilder.Entity<IdentityUserClaim<string>>().ToTable("KullaniciIddialari");
+        modelBuilder.Entity<IdentityUserLogin<string>>().ToTable("KullaniciGirisleri");
+        modelBuilder.Entity<IdentityRoleClaim<string>>().ToTable("RolIddialari");
+        modelBuilder.Entity<IdentityUserToken<string>>().ToTable("KullaniciJetonlari");
 
-        // Randevusu olan hizmet/veteriner/hayvan silinirse randevu geçmişi kaybolmasın
-        modelBuilder.Entity<Randevu>().HasOne(r => r.Hizmet).WithMany().HasForeignKey(r => r.HizmetId).OnDelete(DeleteBehavior.Restrict);
+        modelBuilder.Entity<VeterinerHizmet>()
+            .HasIndex(eslesme => new { eslesme.VeterinerId, eslesme.HizmetId })
+            .IsUnique();
 
-        modelBuilder.Entity<Randevu>().HasOne(r => r.Veteriner).WithMany().HasForeignKey(r => r.VeterinerId).OnDelete(DeleteBehavior.Restrict);
+      
+        modelBuilder.Entity<Randevu>()
+            .HasOne(randevu => randevu.Hizmet).WithMany().HasForeignKey(randevu => randevu.HizmetId)
+            .OnDelete(DeleteBehavior.Restrict);
 
         modelBuilder.Entity<Randevu>()
-            .HasOne(r => r.EvcilHayvan).WithMany().HasForeignKey(r => r.EvcilHayvanId).OnDelete(DeleteBehavior.Restrict);
+            .HasOne(randevu => randevu.Veteriner).WithMany().HasForeignKey(randevu => randevu.VeterinerId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<Randevu>()
+            .HasOne(randevu => randevu.EvcilHayvan).WithMany().HasForeignKey(randevu => randevu.EvcilHayvanId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+      
+        modelBuilder.Entity<EvcilHayvan>()
+            .HasOne(evcilHayvan => evcilHayvan.Sahip).WithMany().HasForeignKey(evcilHayvan => evcilHayvan.SahipId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+       
+        modelBuilder.Entity<Veteriner>()
+            .HasOne(veteriner => veteriner.Hesap).WithMany().HasForeignKey(veteriner => veteriner.KullaniciId)
+            .OnDelete(DeleteBehavior.SetNull);
     }
 }

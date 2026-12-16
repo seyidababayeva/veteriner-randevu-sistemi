@@ -29,8 +29,9 @@ public class EvcilHayvan
     [Display(Name = "Fotoğraf")]
     public string? FotografYolu { get; set; }
 
-    // Hayvanın sahibi: Identity kullanıcısının numarası
+    
     public string SahipId { get; set; } = string.Empty;
+    public Kullanici? Sahip { get; set; }
 
     public ICollection<AsiKaydi> AsiKayitlari { get; set; } = new List<AsiKaydi>();
 }
