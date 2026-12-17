@@ -1,0 +1,93 @@
+﻿@model VeterinerKlinigi.ViewModels.RandevuOlusturViewModel
+
+@{
+    ViewData["Title"] = "Randevu Al";
+    var bugunMetni = DateTime.Today.ToString("yyyy-MM-dd");
+    var tarihMetni = Model.Tarih?.ToString("yyyy-MM-dd") ?? "";
+}
+
+<h1>Randevu Al</h1>
+<hr />
+
+@if (TempData["Hata"] != null)
+{
+    <div class="alert alert-danger">@TempData["Hata"]</div>
+}
+
+<h5>1. Hizmet ve tarih seçin</h5>
+<form asp-action="Create" method="get" class="row g-2 mb-4">
+    <div class="col-md-6">
+        <label class="form-label">Hizmet</label>
+        <select name="hizmetId" class="form-control" asp-items="Model.HizmetSecenekleri" required>
+            <option value="">Hizmet seçiniz...</option>
+        </select>
+    </div>
+    <div class="col-md-3">
+        <label class="form-label">Tarih</label>
+        <input type="date" name="tarih" value="@tarihMetni" min="@bugunMetni" class="form-control" required />
+    </div>
+    <div class="col-md-3 d-flex align-items-end">
+        <button type="submit" class="btn btn-primary">Uygun Saatleri Göster</button>
+    </div>
+</form>
+
+@if (ViewData["AramaHatasi"] != null)
+{
+    <div class="alert alert-warning">@ViewData["AramaHatasi"]</div>
+}
+
+@if (Model.AramaYapildi && Model.SecilenHizmet != null)
+{
+    <h5>2. Evcil hayvanınızı seçin ve bir saate tıklayın</h5>
+    <p class="text-muted">
+        @Model.SecilenHizmet.Ad - @Model.SecilenHizmet.SureDakika dakika - @Model.SecilenHizmet.Ucret.ToString("0.##") ₺ -
+        Tarih: @(Model.Tarih?.ToString("dd.MM.yyyy"))
+    </p>
+
+    @if (Model.HayvanSecenekleri.Count == 0)
+    {
+        <div class="alert alert-warning">
+            Randevu almak için önce bir evcil hayvan kaydı olmalı.
+            <a asp-controller="EvcilHayvanlar" asp-action="Create">Evcil hayvan ekleyin</a>.
+        </div>
+    }
+    else if (Model.UygunHekimler.Count == 0)
+    {
+        <div class="alert alert-info">
+            Bu tarihte uygun saat bulunamadı. Başka bir tarih deneyin.
+        </div>
+    }
+    else
+    {
+        <form asp-action="Create" method="post">
+            <input type="hidden" name="hizmetId" value="@Model.SecilenHizmet.Id" />
+            <input type="hidden" name="tarih" value="@tarihMetni" />
+
+            <div class="mb-3" style="max-width: 420px;">
+                <label class="form-label">Evcil hayvan</label>
+                <select name="evcilHayvanId" class="form-control" asp-items="Model.HayvanSecenekleri"></select>
+            </div>
+
+            @foreach (var hekim in Model.UygunHekimler)
+            {
+                <div class="card mb-3">
+                    <div class="card-body">
+                        <h6 class="card-title">@hekim.VeterinerAdSoyad <span class="text-muted">- @hekim.KlinikAdi</span></h6>
+
+                        @foreach (var saat in hekim.UygunSaatler)
+                        {
+                            var saatMetni = saat.ToString("HH:mm");
+                            var secimDegeri = hekim.VeterinerId + "|" + saatMetni;
+
+                            <button type="submit" name="secim" value="@secimDegeri" class="btn btn-outline-primary btn-sm m-1">@saatMetni</button>
+                        }
+                    </div>
+                </div>
+            }
+        </form>
+    }
+}
+
+<p>
+    <a asp-action="Index">Randevularıma Dön</a>
+</p>

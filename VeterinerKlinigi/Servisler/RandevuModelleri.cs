@@ -14,6 +14,7 @@ public class UygunHekimSaatleri
 
 public class RandevuIstegi
 {
+
     public int HizmetId { get; set; }
     public int VeterinerId { get; set; }
     public int EvcilHayvanId { get; set; }

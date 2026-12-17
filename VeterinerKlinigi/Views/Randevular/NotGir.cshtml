@@ -1,0 +1,34 @@
+﻿@model VeterinerKlinigi.Models.Randevu
+
+@{
+    ViewData["Title"] = "Muayene Notu";
+}
+
+<h1>Muayene Notu</h1>
+<hr />
+
+@if (ViewData["Hata"] != null)
+{
+    <div class="alert alert-danger">@ViewData["Hata"]</div>
+}
+
+<dl class="row">
+    <dt class="col-sm-3">Tarih ve Saat</dt>
+    <dd class="col-sm-9">@Model.BaslangicZamani.ToString("dd.MM.yyyy HH:mm") - @Model.BitisZamani.ToString("HH:mm")</dd>
+
+    <dt class="col-sm-3">Evcil Hayvan</dt>
+    <dd class="col-sm-9">@Model.EvcilHayvan?.Ad (@Model.EvcilHayvan?.Sahip?.AdSoyad)</dd>
+
+    <dt class="col-sm-3">Hizmet</dt>
+    <dd class="col-sm-9">@Model.Hizmet?.Ad</dd>
+</dl>
+
+<form asp-action="NotGir" asp-route-id="@Model.Id" method="post" style="max-width: 600px;">
+    <div class="mb-3">
+        <label class="form-label" for="muayeneNotu">Muayene notu</label>
+        <textarea id="muayeneNotu" name="muayeneNotu" class="form-control" rows="6" maxlength="2000" required>@ViewData["MuayeneNotu"]</textarea>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Kaydet ve Randevuyu Tamamla</button>
+    <a asp-action="Index" class="btn btn-secondary">Vazgeç</a>
+</form>
