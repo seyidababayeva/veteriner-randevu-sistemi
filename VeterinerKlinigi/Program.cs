@@ -38,6 +38,27 @@ builder.Services.ConfigureApplicationCookie(options =>
 {
     options.LoginPath = "/Hesap/Giris";
     options.AccessDeniedPath = "/Hesap/ErisimEngellendi";
+    options.Events.OnRedirectToLogin = baglam =>
+    {
+        if (baglam.Request.Path.StartsWithSegments("/api"))
+        {
+            baglam.Response.StatusCode = StatusCodes.Status401Unauthorized;
+            return Task.CompletedTask;
+        }
+        baglam.Response.Redirect(baglam.RedirectUri);
+        return Task.CompletedTask;
+    };
+
+    options.Events.OnRedirectToAccessDenied = baglam =>
+    {
+        if (baglam.Request.Path.StartsWithSegments("/api"))
+        {
+            baglam.Response.StatusCode = StatusCodes.Status403Forbidden;
+            return Task.CompletedTask;
+        }
+        baglam.Response.Redirect(baglam.RedirectUri);
+        return Task.CompletedTask;
+    };
 });
 
 
