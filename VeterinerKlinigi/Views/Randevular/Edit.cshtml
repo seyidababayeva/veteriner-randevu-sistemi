@@ -1,0 +1,46 @@
+﻿@model VeterinerKlinigi.Models.Randevu
+
+@{
+    ViewData["Title"] = "Randevu Saatini Değiştir";
+    var bugunMetni = DateTime.Today.ToString("yyyy-MM-dd");
+}
+
+<h1>Randevu Saatini Değiştir</h1>
+<hr />
+
+@if (ViewData["Hata"] != null)
+{
+    <div class="alert alert-danger">@ViewData["Hata"]</div>
+}
+
+<dl class="row">
+    <dt class="col-sm-3">Hizmet</dt>
+    <dd class="col-sm-9">@Model.Hizmet?.Ad (@((int)(Model.BitisZamani - Model.BaslangicZamani).TotalMinutes) dakika)</dd>
+
+    <dt class="col-sm-3">Veteriner Hekim</dt>
+    <dd class="col-sm-9">@Model.Veteriner?.AdSoyad</dd>
+
+    <dt class="col-sm-3">Evcil Hayvan</dt>
+    <dd class="col-sm-9">@Model.EvcilHayvan?.Ad</dd>
+
+    <dt class="col-sm-3">Şu anki zaman</dt>
+    <dd class="col-sm-9">@Model.BaslangicZamani.ToString("dd.MM.yyyy HH:mm") - @Model.BitisZamani.ToString("HH:mm")</dd>
+</dl>
+
+<div class="alert alert-info">
+    Saat değişince randevu tekrar "Bekliyor" durumuna döner ve veteriner hekimin yeniden onaylaması gerekir.
+    Yeni saat, hekimin çalışma saatlerine ve başka randevulara çakışmayacak şekilde seçilmelidir.
+</div>
+
+<form asp-action="Edit" asp-route-id="@Model.Id" method="post" style="max-width: 420px;">
+    <div class="mb-3">
+        <label class="form-label">Yeni tarih</label>
+        <input type="date" name="tarih" value="@ViewData["Tarih"]" min="@bugunMetni" class="form-control" required />
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Yeni saat</label>
+        <input type="time" name="saat" value="@ViewData["Saat"]" step="900" class="form-control" required />
+    </div>
+    <button type="submit" class="btn btn-primary">Kaydet</button>
+    <a asp-action="Index" class="btn btn-link">Vazgeç</a>
+</form>

@@ -21,47 +21,12 @@ public class RandevularApiController : ControllerBase
     }
 
     private string GirisYapanKullaniciId => User.FindFirstValue(ClaimTypes.NameIdentifier)!;
-    private bool AdminMi => User.IsInRole(Roller.Admin);
-    private bool VeterinerMi => User.IsInRole(Roller.Veteriner);
-
-    //  admin hepsini, hekim kendisine geleni, üye kendi hayvanlarınınkini görür.
-    private IQueryable<Randevu> ErisilebilirRandevular()
-    {
-        IQueryable<Randevu> sorgu = _veritabani.Randevular
-            .Include(randevuKaydi => randevuKaydi.Hizmet)
-            .Include(randevuKaydi => randevuKaydi.Veteriner)
-            .Include(randevuKaydi => randevuKaydi.EvcilHayvan);
-
-        if (AdminMi) return sorgu;
-
-        string kullaniciId = GirisYapanKullaniciId;
-
-        if (VeterinerMi)
-        {
-            return sorgu.Where(randevuKaydi => randevuKaydi.Veteriner!.KullaniciId == kullaniciId);
-        }
-
-        return sorgu.Where(randevuKaydi => randevuKaydi.EvcilHayvan!.SahipId == kullaniciId);
-    }
-
-    private static RandevuDto DtoyaCevir(Randevu randevuKaydi)
-    {
-        return new RandevuDto
-        {
-            Id = randevuKaydi.Id,
-            BaslangicZamani = randevuKaydi.BaslangicZamani,
-            BitisZamani = randevuKaydi.BitisZamani,
-            HizmetAdi = randevuKaydi.Hizmet?.Ad ?? "",
-            VeterinerAdSoyad = randevuKaydi.Veteriner?.AdSoyad ?? "",
-            EvcilHayvanAdi = randevuKaydi.EvcilHayvan?.Ad ?? "",
-            Ucret = randevuKaydi.Ucret,
-            Durum = RandevuDurumuYardimcisi.Metin(randevuKaydi.Durum),
-            RedNedeni = randevuKaydi.RedNedeni,
-            MuayeneNotu = randevuKaydi.MuayeneNotu
-        };
-    }
+    private KullaniciBilgisi GirisYapan => KullaniciBilgisi.Olustur(User);
 
    
+    private IQueryable<Randevu> ErisilebilirRandevular() => _randevuServisi.ErisilebilirRandevular(GirisYapan);
+
+    
     [HttpGet("uygun-hekimler")]
     public async Task<ActionResult<List<UygunHekimDto>>> UygunHekimler(int hizmetId, DateOnly tarih)
     {
@@ -88,7 +53,7 @@ public class RandevularApiController : ControllerBase
         return Ok(sonuc);
     }
 
-    
+   
     [Authorize(Roles = Roller.Admin + "," + Roller.Veteriner + "," + Roller.Uye)]
     [HttpGet]
     public async Task<ActionResult<List<RandevuDto>>> Listele()
@@ -97,10 +62,9 @@ public class RandevularApiController : ControllerBase
             .OrderByDescending(randevuKaydi => randevuKaydi.BaslangicZamani)
             .ToListAsync();
 
-        return Ok(randevular.Select(DtoyaCevir).ToList());
+        return Ok(randevular.Select(RandevuServisi.DtoyaCevir).ToList());
     }
 
-   
     [Authorize(Roles = Roller.Admin + "," + Roller.Veteriner + "," + Roller.Uye)]
     [HttpGet("{id:int}")]
     public async Task<ActionResult<RandevuDto>> Getir(int id)
@@ -110,15 +74,14 @@ public class RandevularApiController : ControllerBase
 
         if (randevu == null) return NotFound(new { mesaj = "Randevu bulunamadı." });
 
-        return Ok(DtoyaCevir(randevu));
+        return Ok(RandevuServisi.DtoyaCevir(randevu));
     }
 
-   
+    
     [Authorize(Roles = Roller.Admin + "," + Roller.Uye)]
     [HttpPost]
     public async Task<ActionResult<RandevuDto>> Olustur(RandevuOlusturDto istekGovdesi)
     {
-      
         var istek = new RandevuIstegi
         {
             HizmetId = istekGovdesi.HizmetId,
@@ -127,21 +90,16 @@ public class RandevularApiController : ControllerBase
             BaslangicZamani = istekGovdesi.BaslangicZamani!.Value
         };
 
-        var sonuc = await _randevuServisi.RandevuOlusturAsync(istek, GirisYapanKullaniciId, AdminMi);
+        var sonuc = await _randevuServisi.RandevuOlusturAsync(istek, GirisYapanKullaniciId, GirisYapan.AdminMi);
 
         if (!sonuc.Basarili)
         {
             return BadRequest(new { mesaj = sonuc.HataMesaji });
         }
 
-        
         var yeniRandevu = await ErisilebilirRandevular()
-            .Where(randevuKaydi => randevuKaydi.VeterinerId == istek.VeterinerId
-                                && randevuKaydi.EvcilHayvanId == istek.EvcilHayvanId
-                                && randevuKaydi.BaslangicZamani == istek.BaslangicZamani)
-            .OrderByDescending(randevuKaydi => randevuKaydi.Id)
-            .FirstAsync();
+            .FirstAsync(randevuKaydi => randevuKaydi.Id == sonuc.Randevu!.Id);
 
-        return CreatedAtAction(nameof(Getir), new { id = yeniRandevu.Id }, DtoyaCevir(yeniRandevu));
+        return CreatedAtAction(nameof(Getir), new { id = yeniRandevu.Id }, RandevuServisi.DtoyaCevir(yeniRandevu));
     }
 }

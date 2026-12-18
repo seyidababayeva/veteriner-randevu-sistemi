@@ -63,8 +63,17 @@ builder.Services.ConfigureApplicationCookie(options =>
 
 
 builder.Services.AddScoped<RandevuServisi>();
+builder.Services.AddScoped<HayvanServisi>();
+builder.Services.AddScoped<IstatistikServisi>();
+builder.Services.AddSingleton<McpAnahtarServisi>();
+builder.Services.AddHttpContextAccessor();
 
 builder.Services.AddControllersWithViews();
+
+
+builder.Services.AddMcpServer()
+    .WithHttpTransport(secenekler => secenekler.Stateless = true)
+    .WithToolsFromAssembly();
 
 var app = builder.Build();
 
@@ -82,8 +91,44 @@ if (!app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 app.UseRouting();
 
-app.UseAuthentication();  
-app.UseAuthorization();    
+app.UseAuthentication();
+app.UseAuthorization();
+
+
+app.Use(async (baglam, sonraki) =>
+{
+    if (baglam.Request.Path.StartsWithSegments("/mcp"))
+    {
+        var anahtarServisi = baglam.RequestServices.GetRequiredService<McpAnahtarServisi>();
+        string gelenBaslik = baglam.Request.Headers.Authorization.ToString();
+        string gelenAnahtar = gelenBaslik.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase)
+            ? gelenBaslik.Substring("Bearer ".Length).Trim()
+            : "";
+
+        string? kullaniciId = anahtarServisi.KullaniciIdCoz(gelenAnahtar);
+        Kullanici? mcpKullanicisi = null;
+
+        if (kullaniciId != null)
+        {
+            var kullaniciYoneticisi = baglam.RequestServices.GetRequiredService<UserManager<Kullanici>>();
+            mcpKullanicisi = await kullaniciYoneticisi.FindByIdAsync(kullaniciId);
+        }
+
+        if (mcpKullanicisi == null)
+        {
+            baglam.Response.StatusCode = StatusCodes.Status401Unauthorized;
+            await baglam.Response.WriteAsJsonAsync(new { mesaj = "Geçersiz veya eksik MCP anahtarı." });
+            return;
+        }
+
+        var girisYoneticisi = baglam.RequestServices.GetRequiredService<SignInManager<Kullanici>>();
+        baglam.User = await girisYoneticisi.CreateUserPrincipalAsync(mcpKullanicisi);
+    }
+
+    await sonraki();
+});
+
+app.MapMcp("/mcp");
 
 app.MapStaticAssets();
 

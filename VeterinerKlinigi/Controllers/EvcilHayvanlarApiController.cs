@@ -1,88 +1,28 @@
-﻿using System.Security.Claims;
-using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using VeterinerKlinigi.Data;
 using VeterinerKlinigi.Dtolar;
 using VeterinerKlinigi.Models;
+using VeterinerKlinigi.Servisler;
 
 [ApiController]
 [Route("api/evcil-hayvanlar")]
 [Authorize(Roles = Roller.Admin + "," + Roller.Veteriner + "," + Roller.Uye)]
 public class EvcilHayvanlarApiController : ControllerBase
 {
-    private readonly VeterinerDbContext _veritabani;
+    private readonly HayvanServisi _hayvanServisi;
 
-    public EvcilHayvanlarApiController(VeterinerDbContext veritabani)
+    public EvcilHayvanlarApiController(HayvanServisi hayvanServisi)
     {
-        _veritabani = veritabani;
+        _hayvanServisi = hayvanServisi;
     }
-
-    private string GirisYapanKullaniciId => User.FindFirstValue(ClaimTypes.NameIdentifier)!;
-    private bool AdminMi => User.IsInRole(Roller.Admin);
-    private bool VeterinerMi => User.IsInRole(Roller.Veteriner);
 
     
     [HttpGet("{id:int}/asilar")]
     public async Task<ActionResult<AsiTakvimiDto>> AsiTakvimi(int id)
     {
-        IQueryable<EvcilHayvan> hayvanSorgusu = _veritabani.EvcilHayvanlar;
-
-        if (!AdminMi)
-        {
-            string kullaniciId = GirisYapanKullaniciId;
-
-            if (VeterinerMi)
-            {
-                hayvanSorgusu = hayvanSorgusu.Where(hayvanKaydi =>
-                    _veritabani.Randevular.Any(randevuKaydi =>
-                        randevuKaydi.EvcilHayvanId == hayvanKaydi.Id &&
-                        randevuKaydi.Veteriner!.KullaniciId == kullaniciId));
-            }
-            else
-            {
-                hayvanSorgusu = hayvanSorgusu.Where(hayvanKaydi => hayvanKaydi.SahipId == kullaniciId);
-            }
-        }
-
-        var hayvan = await hayvanSorgusu.FirstOrDefaultAsync(hayvanKaydi => hayvanKaydi.Id == id);
-        if (hayvan == null) return NotFound(new { mesaj = "Evcil hayvan bulunamadı." });
-
-        var bugun = DateOnly.FromDateTime(DateTime.Today);
-
-        var tumAsilar = await _veritabani.AsiKayitlari
-            .Where(asiKaydi => asiKaydi.EvcilHayvanId == id)
-            .ToListAsync();
-
-        var sonuc = new AsiTakvimiDto
-        {
-            EvcilHayvanId = hayvan.Id,
-            EvcilHayvanAdi = hayvan.Ad,
-
-            GecmisAsilar = tumAsilar
-                .Where(asiKaydi => asiKaydi.YapilmaTarihi <= bugun)
-                .OrderByDescending(asiKaydi => asiKaydi.YapilmaTarihi)
-                .Select(AsiDtosunaCevir)
-                .ToList(),
-
-            YaklasanAsilar = tumAsilar
-                .Where(asiKaydi => asiKaydi.SonrakiDozTarihi != null && asiKaydi.SonrakiDozTarihi >= bugun)
-                .OrderBy(asiKaydi => asiKaydi.SonrakiDozTarihi)
-                .Select(AsiDtosunaCevir)
-                .ToList()
-        };
+        var sonuc = await _hayvanServisi.AsiTakvimiGetirAsync(id, KullaniciBilgisi.Olustur(User));
+        if (sonuc == null) return NotFound(new { mesaj = "Evcil hayvan bulunamadı." });
 
         return Ok(sonuc);
-    }
-
-    private static AsiDto AsiDtosunaCevir(AsiKaydi asiKaydi)
-    {
-        return new AsiDto
-        {
-            Id = asiKaydi.Id,
-            AsiAdi = asiKaydi.AsiAdi,
-            YapilmaTarihi = asiKaydi.YapilmaTarihi,
-            SonrakiDozTarihi = asiKaydi.SonrakiDozTarihi
-        };
     }
 }

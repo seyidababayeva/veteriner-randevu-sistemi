@@ -5,6 +5,7 @@
 		<Nullable>enable</Nullable>
 		<ImplicitUsings>enable</ImplicitUsings>
 		<NuGetAudit>false</NuGetAudit>
+		<UserSecretsId>veteriner-klinigi-2b7c1f4e-9a3d-4e58-8c6b-5d1f0a7e3b92</UserSecretsId>
 	</PropertyGroup>
 
 	<ItemGroup>
@@ -17,6 +18,7 @@
 			<PrivateAssets>all</PrivateAssets>
 			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
 		</PackageReference>
+		<PackageReference Include="ModelContextProtocol.AspNetCore" Version="2.5.0" />
 		<PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.4" />
 	</ItemGroup>
 

@@ -1,19 +1,37 @@
-﻿using Microsoft.AspNetCore.Identity;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using VeterinerKlinigi.Models;
+using VeterinerKlinigi.Servisler;
 using VeterinerKlinigi.ViewModels;
 
 public class HesapController : Controller
 {
     private readonly UserManager<Kullanici> _kullaniciYoneticisi;
     private readonly SignInManager<Kullanici> _girisYoneticisi;
+    private readonly McpAnahtarServisi _mcpAnahtarServisi;
 
     public HesapController(
         UserManager<Kullanici> kullaniciYoneticisi,
-        SignInManager<Kullanici> girisYoneticisi)
+        SignInManager<Kullanici> girisYoneticisi,
+        McpAnahtarServisi mcpAnahtarServisi)
     {
         _kullaniciYoneticisi = kullaniciYoneticisi;
         _girisYoneticisi = girisYoneticisi;
+        _mcpAnahtarServisi = mcpAnahtarServisi;
+    }
+
+    [Authorize]
+    public IActionResult McpAnahtari()
+    {
+        if (!_mcpAnahtarServisi.Hazir)
+        {
+            ViewData["Hata"] = "MCP gizli parolası ayarlanmamış. README'deki user-secrets adımını uygulayın.";
+            return View(model: (string?)null);
+        }
+
+        string kullaniciId = _kullaniciYoneticisi.GetUserId(User)!;
+        return View(model: _mcpAnahtarServisi.Uret(kullaniciId));
     }
 
     [HttpGet]
@@ -30,17 +48,17 @@ public class HesapController : Controller
 
         var yeniKullanici = new Kullanici
         {
-            UserName = kayitBilgileri.Eposta,  
+            UserName = kayitBilgileri.Eposta,
             Email = kayitBilgileri.Eposta,
             AdSoyad = kayitBilgileri.AdSoyad
         };
 
-       
+
         var sonuc = await _kullaniciYoneticisi.CreateAsync(yeniKullanici, kayitBilgileri.Sifre);
 
         if (sonuc.Succeeded)
         {
-            
+
             await _kullaniciYoneticisi.AddToRoleAsync(yeniKullanici, Roller.Uye);
             await _girisYoneticisi.SignInAsync(yeniKullanici, isPersistent: false);
             return RedirectToAction("Index", "Home");
@@ -53,7 +71,7 @@ public class HesapController : Controller
         return View(kayitBilgileri);
     }
 
-    
+
     [HttpGet]
     public IActionResult Giris(string? returnUrl = null)
     {
@@ -61,7 +79,7 @@ public class HesapController : Controller
         return View();
     }
 
-   
+
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Giris(GirisViewModel girisBilgileri, string? returnUrl = null)
@@ -77,7 +95,7 @@ public class HesapController : Controller
 
         if (sonuc.Succeeded)
         {
-         
+
             if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
             {
                 return LocalRedirect(returnUrl);
@@ -85,12 +103,12 @@ public class HesapController : Controller
             return RedirectToAction("Index", "Home");
         }
 
-        
+
         ModelState.AddModelError(string.Empty, "E-posta veya şifre hatalı.");
         return View(girisBilgileri);
     }
 
-  
+
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Cikis()
@@ -99,13 +117,13 @@ public class HesapController : Controller
         return RedirectToAction("Index", "Home");
     }
 
-    
+
     public IActionResult ErisimEngellendi()
     {
         return View();
     }
 
-    
+
     private static string HataMesajiniCevir(IdentityError hata) => hata.Code switch
     {
         "DuplicateUserName" or "DuplicateEmail" => "Bu e-posta adresiyle zaten bir hesap var.",

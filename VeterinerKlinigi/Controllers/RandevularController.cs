@@ -25,30 +25,12 @@ public class RandevularController : Controller
     private string GirisYapanKullaniciId => User.FindFirstValue(ClaimTypes.NameIdentifier)!;
 
     private bool AdminMi => User.IsInRole(Roller.Admin);
-    private bool VeterinerMi => User.IsInRole(Roller.Veteriner);
 
- 
-    private IQueryable<Randevu> ErisilebilirRandevular()
-    {
-        IQueryable<Randevu> sorgu = _veritabani.Randevular
-            .Include(randevuKaydi => randevuKaydi.Hizmet)
-            .Include(randevuKaydi => randevuKaydi.Veteriner)
-            .Include(randevuKaydi => randevuKaydi.EvcilHayvan)
-                .ThenInclude(hayvanKaydi => hayvanKaydi!.Sahip);
-
-        if (AdminMi) return sorgu;
-
-        string kullaniciId = GirisYapanKullaniciId;
-
-        if (VeterinerMi)
-        {
-            return sorgu.Where(randevuKaydi => randevuKaydi.Veteriner!.KullaniciId == kullaniciId);
-        }
-
-        return sorgu.Where(randevuKaydi => randevuKaydi.EvcilHayvan!.SahipId == kullaniciId);
-    }
+    private KullaniciBilgisi GirisYapan => KullaniciBilgisi.Olustur(User);
 
     
+    private IQueryable<Randevu> ErisilebilirRandevular() => _randevuServisi.ErisilebilirRandevular(GirisYapan);
+
     private async Task FormuHazirla(RandevuOlusturViewModel model)
     {
         var hizmetler = await _veritabani.Hizmetler
@@ -66,7 +48,6 @@ public class RandevularController : Controller
             })
             .ToList();
 
-       
         IQueryable<EvcilHayvan> hayvanSorgusu = _veritabani.EvcilHayvanlar
             .Include(hayvanKaydi => hayvanKaydi.Sahip);
 
@@ -110,7 +91,6 @@ public class RandevularController : Controller
         }
     }
 
-   
     private static bool SecimiCoz(string? secim, out int veterinerId, out TimeOnly saat)
     {
         veterinerId = 0;
@@ -124,10 +104,8 @@ public class RandevularController : Controller
             && TimeOnly.TryParseExact(parcalar[1], "HH:mm", CultureInfo.InvariantCulture, DateTimeStyles.None, out saat);
     }
 
-    
     public async Task<IActionResult> Index()
     {
-    
         var randevular = await ErisilebilirRandevular()
             .OrderBy(randevuKaydi => randevuKaydi.Durum == RandevuDurumu.Bekliyor ? 0 : 1)
             .ThenByDescending(randevuKaydi => randevuKaydi.BaslangicZamani)
@@ -147,7 +125,6 @@ public class RandevularController : Controller
         return View(randevu);
     }
 
-  
     [Authorize(Roles = Roller.Admin + "," + Roller.Uye)]
     public async Task<IActionResult> Create(int? hizmetId, DateOnly? tarih, int? evcilHayvanId)
     {
@@ -161,7 +138,6 @@ public class RandevularController : Controller
         await FormuHazirla(model);
         return View(model);
     }
-
 
     [HttpPost]
     [ValidateAntiForgeryToken]
@@ -184,7 +160,6 @@ public class RandevularController : Controller
             BaslangicZamani = tarih.ToDateTime(saat)
         };
 
-       
         var sonuc = await _randevuServisi.RandevuOlusturAsync(istek, GirisYapanKullaniciId, AdminMi);
 
         if (!sonuc.Basarili)
@@ -220,7 +195,6 @@ public class RandevularController : Controller
         return RedirectToAction(nameof(Index));
     }
 
- 
     [Authorize(Roles = Roller.Admin + "," + Roller.Veteriner)]
     public async Task<IActionResult> Reddet(int? id)
     {
@@ -239,7 +213,6 @@ public class RandevularController : Controller
         return View(randevu);
     }
 
-  
     [HttpPost]
     [ValidateAntiForgeryToken]
     [Authorize(Roles = Roller.Admin + "," + Roller.Veteriner)]
@@ -276,7 +249,6 @@ public class RandevularController : Controller
         return RedirectToAction(nameof(Index));
     }
 
-   
     [Authorize(Roles = Roller.Admin + "," + Roller.Veteriner)]
     public async Task<IActionResult> NotGir(int? id)
     {
@@ -296,7 +268,6 @@ public class RandevularController : Controller
         return View(randevu);
     }
 
-  
     [HttpPost]
     [ValidateAntiForgeryToken]
     [Authorize(Roles = Roller.Admin + "," + Roller.Veteriner)]
@@ -331,5 +302,94 @@ public class RandevularController : Controller
 
         TempData["Basari"] = "Muayene notu kaydedildi, randevu tamamlandı.";
         return RedirectToAction(nameof(Index));
+    }
+
+    // ---- Düzenle sadece randevunun tarih ve saatini değiştirir ----
+    [Authorize(Roles = Roller.Admin + "," + Roller.Uye)]
+    public async Task<IActionResult> Edit(int? id)
+    {
+        if (id == null) return NotFound();
+
+        var randevu = await ErisilebilirRandevular()
+            .FirstOrDefaultAsync(randevuKaydi => randevuKaydi.Id == id);
+        if (randevu == null) return NotFound();
+
+        if (!DegistirilebilirMi(randevu))
+        {
+            TempData["Hata"] = "Bu randevu şu anki durumunda değiştirilemez.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        ViewData["Tarih"] = randevu.BaslangicZamani.ToString("yyyy-MM-dd");
+        ViewData["Saat"] = randevu.BaslangicZamani.ToString("HH:mm");
+        return View(randevu);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    [Authorize(Roles = Roller.Admin + "," + Roller.Uye)]
+    public async Task<IActionResult> Edit(int id, string? tarih, string? saat)
+    {
+        var randevu = await ErisilebilirRandevular()
+            .FirstOrDefaultAsync(randevuKaydi => randevuKaydi.Id == id);
+        if (randevu == null) return NotFound();
+
+        ViewData["Tarih"] = tarih;
+        ViewData["Saat"] = saat;
+
+        if (!DateOnly.TryParseExact(tarih, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out DateOnly yeniTarih) ||
+            !TimeOnly.TryParseExact(saat, "HH:mm", CultureInfo.InvariantCulture, DateTimeStyles.None, out TimeOnly yeniSaat))
+        {
+            ViewData["Hata"] = "Lütfen geçerli bir tarih ve saat seçiniz.";
+            return View(randevu);
+        }
+
+        var sonuc = await _randevuServisi.RandevuZamaniniGuncelleAsync(id, yeniTarih.ToDateTime(yeniSaat), GirisYapan);
+        if (!sonuc.Basarili)
+        {
+            ViewData["Hata"] = sonuc.HataMesaji;
+            return View(randevu);
+        }
+
+        TempData["Basari"] = "Randevu zamanı güncellendi ve tekrar onaya gönderildi.";
+        return RedirectToAction(nameof(Index));
+    }
+
+    // ---- Sil / iptal ----
+    [Authorize(Roles = Roller.Admin + "," + Roller.Uye)]
+    public async Task<IActionResult> Delete(int? id)
+    {
+        if (id == null) return NotFound();
+
+        var randevu = await ErisilebilirRandevular()
+            .FirstOrDefaultAsync(randevuKaydi => randevuKaydi.Id == id);
+        if (randevu == null) return NotFound();
+
+        return View(randevu);
+    }
+
+    [HttpPost, ActionName("Delete")]
+    [ValidateAntiForgeryToken]
+    [Authorize(Roles = Roller.Admin + "," + Roller.Uye)]
+    public async Task<IActionResult> DeleteConfirmed(int id)
+    {
+        var sonuc = await _randevuServisi.RandevuSilAsync(id, GirisYapan);
+
+        if (!sonuc.Basarili)
+        {
+            TempData["Hata"] = sonuc.HataMesaji;
+            return RedirectToAction(nameof(Index));
+        }
+
+        TempData["Basari"] = "Randevu silindi.";
+        return RedirectToAction(nameof(Index));
+    }
+
+   
+    private bool DegistirilebilirMi(Randevu randevu)
+    {
+        return AdminMi
+            ? randevu.Durum == RandevuDurumu.Bekliyor || randevu.Durum == RandevuDurumu.Onaylandi
+            : randevu.Durum == RandevuDurumu.Bekliyor;
     }
 }

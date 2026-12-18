@@ -1,0 +1,98 @@
+﻿@model VeterinerKlinigi.ViewModels.AdminPaneliViewModel
+
+@{
+    ViewData["Title"] = "Yönetim Paneli";
+}
+
+<h1>Yönetim Paneli</h1>
+<hr />
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-4 col-lg-2">
+        <a asp-controller="Klinikler" asp-action="Index" class="text-decoration-none">
+            <div class="card text-center h-100"><div class="card-body"><div class="fs-2">@Model.KlinikSayisi</div><div class="text-muted">Klinik</div></div></div>
+        </a>
+    </div>
+    <div class="col-6 col-md-4 col-lg-2">
+        <a asp-controller="Hizmetler" asp-action="Index" class="text-decoration-none">
+            <div class="card text-center h-100"><div class="card-body"><div class="fs-2">@Model.HizmetSayisi</div><div class="text-muted">Hizmet</div></div></div>
+        </a>
+    </div>
+    <div class="col-6 col-md-4 col-lg-2">
+        <a asp-controller="Veterinerler" asp-action="Index" class="text-decoration-none">
+            <div class="card text-center h-100"><div class="card-body"><div class="fs-2">@Model.VeterinerSayisi</div><div class="text-muted">Veteriner Hekim</div></div></div>
+        </a>
+    </div>
+    <div class="col-6 col-md-4 col-lg-2">
+        <div class="card text-center h-100"><div class="card-body"><div class="fs-2">@Model.UyeSayisi</div><div class="text-muted">Üye</div></div></div>
+    </div>
+    <div class="col-6 col-md-4 col-lg-2">
+        <a asp-controller="EvcilHayvanlar" asp-action="Index" class="text-decoration-none">
+            <div class="card text-center h-100"><div class="card-body"><div class="fs-2">@Model.EvcilHayvanSayisi</div><div class="text-muted">Evcil Hayvan</div></div></div>
+        </a>
+    </div>
+    <div class="col-6 col-md-4 col-lg-2">
+        <a asp-controller="Randevular" asp-action="Index" class="text-decoration-none">
+            <div class="card text-center h-100 border-warning"><div class="card-body"><div class="fs-2">@Model.BekleyenRandevuSayisi</div><div class="text-muted">Onay Bekleyen</div></div></div>
+        </a>
+    </div>
+</div>
+
+<h4>Yönetim sayfaları</h4>
+<p>
+    <a asp-controller="Klinikler" asp-action="Index" class="btn btn-outline-primary">Klinikler</a>
+    <a asp-controller="Hizmetler" asp-action="Index" class="btn btn-outline-primary">Hizmetler</a>
+    <a asp-controller="Veterinerler" asp-action="Index" class="btn btn-outline-primary">Veteriner Hekimler</a>
+    <a asp-controller="VeterinerHizmetleri" asp-action="Index" class="btn btn-outline-primary">Hekim Hizmetleri</a>
+    <a asp-controller="CalismaSaatleri" asp-action="Index" class="btn btn-outline-primary">Çalışma Saatleri</a>
+    <a asp-controller="EvcilHayvanlar" asp-action="Index" class="btn btn-outline-primary">Evcil Hayvanlar</a>
+    <a asp-controller="AsiKayitlari" asp-action="Index" class="btn btn-outline-primary">Aşı Kayıtları</a>
+    <a asp-controller="Randevular" asp-action="Index" class="btn btn-outline-primary">Randevular</a>
+</p>
+
+<h4 class="mt-4">Onay bekleyen randevular</h4>
+@if (!Model.BekleyenRandevular.Any())
+{
+    <p class="text-muted">Onay bekleyen randevu yok.</p>
+}
+else
+{
+    <table class="table">
+        <thead><tr><th>Tarih ve Saat</th><th>Evcil Hayvan</th><th>Veteriner Hekim</th><th>Hizmet</th><th></th></tr></thead>
+        <tbody>
+            @foreach (var randevu in Model.BekleyenRandevular)
+            {
+                <tr>
+                    <td>@randevu.BaslangicZamani.ToString("dd.MM.yyyy HH:mm")</td>
+                    <td>@randevu.EvcilHayvan?.Ad</td>
+                    <td>@randevu.Veteriner?.AdSoyad</td>
+                    <td>@randevu.Hizmet?.Ad</td>
+                    <td><a asp-controller="Randevular" asp-action="Details" asp-route-id="@randevu.Id">Detay</a></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+<h4 class="mt-4">Hizmete göre randevu sayısı ve gelir</h4>
+<p class="text-muted">Reddedilenler sayılmaz. Gelir sadece tamamlanan randevulardan hesaplanır.</p>
+@if (!Model.HizmetIstatistikleri.Any())
+{
+    <p class="text-muted">Henüz veri yok.</p>
+}
+else
+{
+    <table class="table">
+        <thead><tr><th>Hizmet</th><th>Randevu Sayısı</th><th>Gelir</th></tr></thead>
+        <tbody>
+            @foreach (var istatistik in Model.HizmetIstatistikleri)
+            {
+                <tr>
+                    <td>@istatistik.HizmetAdi</td>
+                    <td>@istatistik.RandevuSayisi</td>
+                    <td>@istatistik.Gelir.ToString("0.##") ₺</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
