@@ -13,23 +13,17 @@
 }
 else
 {
-    <p>
-        Bu anahtar, yapay zekâ araçlarının (veya MCP Inspector'ın) senin adına siteye bağlanmasını sağlar.
-        Araçlar <strong>sadece senin verini</strong> görür: kendi evcil hayvanların, aşıların ve randevuların.
-    </p>
+    <p>Yapay zekâ asistanı (ya da MCP Inspector) bu anahtarla bağlanır.</p>
 
     <div class="mb-3">
-        <label class="form-label">Anahtar (Authorization başlığına <code>Bearer</code> ile birlikte yazılır)</label>
+        <label class="form-label">Anahtar</label>
         <input type="text" class="form-control font-monospace" value="@Model" readonly onclick="this.select()" />
     </div>
 
-    <div class="alert alert-warning">
-        Bu anahtarı kimseyle paylaşma ve GitHub'a yazma. Anahtarı bilen kişi senin hesabın gibi işlem yapabilir.
-    </div>
+    <p class="text-muted">
+        Bağlantı adresi: <code>@(Context.Request.Scheme)://@(Context.Request.Host)/mcp</code><br />
+        Başlık: <code>Authorization: Bearer anahtarın</code>
+    </p>
 
-    <h5>Nasıl kullanılır?</h5>
-    <ol>
-        <li>MCP istemcisinde adres: <code>@(Context.Request.Scheme)://@(Context.Request.Host)/mcp</code> (Streamable HTTP)</li>
-        <li>Özel başlık: <code>Authorization</code> = <code>Bearer @Model</code></li>
-    </ol>
+    
 }

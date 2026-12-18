@@ -63,7 +63,7 @@ else
                         <span class="badge @RandevuDurumuYardimcisi.RozetSinifi(randevu.Durum)">@RandevuDurumuYardimcisi.Metin(randevu.Durum)</span>
                     </td>
                     <td>
-                        <a asp-action="Details" asp-route-id="@randevu.Id">Detay</a>
+                        <a asp-action="Details" asp-route-id="@randevu.Id" class="btn btn-sm btn-outline-secondary">Detay</a>
 
                         @if (yonetebilir && randevu.Durum == RandevuDurumu.Bekliyor)
                         {
@@ -82,7 +82,7 @@ else
 
                             if (duzenlenebilir)
                             {
-                                <a asp-action="Edit" asp-route-id="@randevu.Id" class="btn btn-sm btn-outline-secondary">Saati Değiştir</a>
+                                <a asp-action="Edit" asp-route-id="@randevu.Id" class="btn btn-sm btn-outline-primary">Saati Değiştir</a>
                             }
                             if (silinebilir)
                             {

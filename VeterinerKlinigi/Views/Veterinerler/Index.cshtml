@@ -7,7 +7,7 @@
 <h1>Veteriner Hekimler</h1>
 
 <p>
-    <a asp-action="Create">Yeni Veteriner Hekim Ekle</a>
+    <a asp-action="Create" class="btn btn-primary">Yeni Veteriner Hekim Ekle</a>
 </p>
 
 <table class="table">
@@ -29,9 +29,9 @@
                 <td>@veteriner.Klinik?.Ad</td>
                 <td>@(veteriner.Hesap?.Email ?? "Hesap yok")</td>
                 <td>
-                    <a asp-action="Edit" asp-route-id="@veteriner.Id">Düzenle</a> |
-                    <a asp-action="Details" asp-route-id="@veteriner.Id">Detay</a> |
-                    <a asp-action="Delete" asp-route-id="@veteriner.Id">Sil</a>
+                    <a asp-action="Edit" asp-route-id="@veteriner.Id" class="btn btn-sm btn-outline-primary">Düzenle</a>
+                    <a asp-action="Details" asp-route-id="@veteriner.Id" class="btn btn-sm btn-outline-secondary">Detay</a>
+                    <a asp-action="Delete" asp-route-id="@veteriner.Id" class="btn btn-sm btn-outline-danger">Sil</a>
                 </td>
             </tr>
         }

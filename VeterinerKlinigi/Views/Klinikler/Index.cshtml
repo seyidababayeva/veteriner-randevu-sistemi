@@ -1,61 +1,40 @@
 @model IEnumerable<VeterinerKlinigi.Models.Klinik>
 
 @{
-    ViewData["Title"] = "Index";
+    ViewData["Title"] = "Klinikler";
 }
 
-<h1>Index</h1>
+<h1>Klinikler</h1>
 
 <p>
-    <a asp-action="Create">Create New</a>
+    <a asp-action="Create" class="btn btn-primary">Yeni Klinik Ekle</a>
 </p>
 <table class="table">
     <thead>
         <tr>
-            <th>
-                @Html.DisplayNameFor(model => model.Ad)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Adres)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Telefon)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.AcilisSaati)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.KapanisSaati)
-            </th>
-           
+            <th>@Html.DisplayNameFor(model => model.Ad)</th>
+            <th>@Html.DisplayNameFor(model => model.Adres)</th>
+            <th>@Html.DisplayNameFor(model => model.Telefon)</th>
+            <th>@Html.DisplayNameFor(model => model.AcilisSaati)</th>
+            <th>@Html.DisplayNameFor(model => model.KapanisSaati)</th>
             <th></th>
         </tr>
     </thead>
     <tbody>
-@foreach (var item in Model) {
-        <tr>
-            <td>
-                @Html.DisplayFor(model => item.Ad)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.Adres)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.Telefon)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.AcilisSaati)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.KapanisSaati)
-            </td>
-       
-            <td>
-                <a asp-action="Edit" asp-route-id="@item.Id">Edit</a> |
-                <a asp-action="Details" asp-route-id="@item.Id">Details</a> |
-                <a asp-action="Delete" asp-route-id="@item.Id">Delete</a>
-            </td>
-        </tr>
-}
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@Html.DisplayFor(model => item.Ad)</td>
+                <td>@Html.DisplayFor(model => item.Adres)</td>
+                <td>@Html.DisplayFor(model => item.Telefon)</td>
+                <td>@Html.DisplayFor(model => item.AcilisSaati)</td>
+                <td>@Html.DisplayFor(model => item.KapanisSaati)</td>
+                <td>
+                    <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary">Düzenle</a>
+                    <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-secondary">Detay</a>
+                    <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-outline-danger">Sil</a>
+                </td>
+            </tr>
+        }
     </tbody>
 </table>

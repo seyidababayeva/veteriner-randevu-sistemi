@@ -7,7 +7,7 @@
 <h1>Hizmetler</h1>
 
 <p>
-    <a asp-action="Create">Yeni Hizmet Ekle</a>
+    <a asp-action="Create" class="btn btn-primary">Yeni Hizmet Ekle</a>
 </p>
 
 <table class="table">
@@ -29,9 +29,9 @@
                 <td>@hizmet.Ucret</td>
                 <td>@hizmet.Klinik?.Ad</td>
                 <td>
-                    <a asp-action="Edit" asp-route-id="@hizmet.Id">Düzenle</a> |
-                    <a asp-action="Details" asp-route-id="@hizmet.Id">Detay</a> |
-                    <a asp-action="Delete" asp-route-id="@hizmet.Id">Sil</a>
+                    <a asp-action="Edit" asp-route-id="@hizmet.Id" class="btn btn-sm btn-outline-primary">Düzenle</a>
+                    <a asp-action="Details" asp-route-id="@hizmet.Id" class="btn btn-sm btn-outline-secondary">Detay</a>
+                    <a asp-action="Delete" asp-route-id="@hizmet.Id" class="btn btn-sm btn-outline-danger">Sil</a>
                 </td>
             </tr>
         }

@@ -7,7 +7,7 @@
 <h1>Çalışma Saatleri</h1>
 
 <p>
-    <a asp-action="Create">Yeni Çalışma Saati Ekle</a>
+    <a asp-action="Create" class="btn btn-primary">Yeni Çalışma Saati Ekle</a>
 </p>
 
 <table class="table">
@@ -29,9 +29,9 @@
                 <td>@(calismaSaati.BaslangicSaati.ToString("HH\\:mm"))</td>
                 <td>@(calismaSaati.BitisSaati.ToString("HH\\:mm"))</td>
                 <td>
-                    <a asp-action="Edit" asp-route-id="@calismaSaati.Id">Düzenle</a> |
-                    <a asp-action="Details" asp-route-id="@calismaSaati.Id">Detay</a> |
-                    <a asp-action="Delete" asp-route-id="@calismaSaati.Id">Sil</a>
+                    <a asp-action="Edit" asp-route-id="@calismaSaati.Id" class="btn btn-sm btn-outline-primary">Düzenle</a>
+                    <a asp-action="Details" asp-route-id="@calismaSaati.Id" class="btn btn-sm btn-outline-secondary">Detay</a>
+                    <a asp-action="Delete" asp-route-id="@calismaSaati.Id" class="btn btn-sm btn-outline-danger">Sil</a>
                 </td>
             </tr>
         }
