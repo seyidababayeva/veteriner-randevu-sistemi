@@ -2,8 +2,7 @@
 
 namespace VeterinerKlinigi.ViewModels;
 
-public class VeterinerOlusturViewModel
-{
+public class VeterinerOlusturViewModel{
     [Required(ErrorMessage = "Ad soyad zorunludur.")]
     [StringLength(100)]
     [Display(Name = "Ad Soyad")]

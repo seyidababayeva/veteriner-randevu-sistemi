@@ -15,12 +15,10 @@ var builder = WebApplication.CreateBuilder(args);
 AppContext.SetSwitch("Npgsql.EnableLegacyTimestampBehavior", true);
 
 // Veritabanı bağlantısı icin
-builder.Services.AddDbContext<VeterinerDbContext>(options =>
-    options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
+builder.Services.AddDbContext<VeterinerDbContext>(options => options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
 
 //  kullanıcı ve rol yönetimi
-builder.Services.AddIdentity<Kullanici, IdentityRole>(options =>
-{
+builder.Services.AddIdentity<Kullanici, IdentityRole>(options =>{
     options.Password.RequiredLength = 3;
     options.Password.RequireDigit = false;
     options.Password.RequireLowercase = false;
@@ -34,8 +32,8 @@ builder.Services.AddIdentity<Kullanici, IdentityRole>(options =>
 .AddDefaultTokenProviders();
 
 
-builder.Services.ConfigureApplicationCookie(options =>
-{
+builder.Services.ConfigureApplicationCookie(options =>{
+   
     options.LoginPath = "/Hesap/Giris";
     options.AccessDeniedPath = "/Hesap/ErisimEngellendi";
     options.Events.OnRedirectToLogin = baglam =>
@@ -49,7 +47,7 @@ builder.Services.ConfigureApplicationCookie(options =>
         return Task.CompletedTask;
     };
 
-    options.Events.OnRedirectToAccessDenied = baglam =>
+      options.Events.OnRedirectToAccessDenied = baglam =>
     {
         if (baglam.Request.Path.StartsWithSegments("/api"))
         {
@@ -108,8 +106,7 @@ app.Use(async (baglam, sonraki) =>
         string? kullaniciId = anahtarServisi.KullaniciIdCoz(gelenAnahtar);
         Kullanici? mcpKullanicisi = null;
 
-        if (kullaniciId != null)
-        {
+         if (kullaniciId != null) {
             var kullaniciYoneticisi = baglam.RequestServices.GetRequiredService<UserManager<Kullanici>>();
             mcpKullanicisi = await kullaniciYoneticisi.FindByIdAsync(kullaniciId);
         }

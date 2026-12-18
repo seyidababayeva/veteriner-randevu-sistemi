@@ -2,8 +2,7 @@
 
 namespace VeterinerKlinigi.Dtolar;
 
-public class VeterinerDto
-{
+public class VeterinerDto{
     public int Id { get; set; }
     public string AdSoyad { get; set; } = "";
     public int KlinikId { get; set; }
@@ -33,12 +32,11 @@ public class RandevuOlusturDto
     public DateTime? BaslangicZamani { get; set; }
 }
 
-public class RandevuDto
-{
-    public int Id { get; set; }
-    public DateTime BaslangicZamani { get; set; }
+public class RandevuDto{
+     public int Id { get; set; }
+   public DateTime BaslangicZamani { get; set; }
     public DateTime BitisZamani { get; set; }
-    public string HizmetAdi { get; set; } = "";
+     public string HizmetAdi { get; set; } = "";
     public string VeterinerAdSoyad { get; set; } = "";
     public string EvcilHayvanAdi { get; set; } = "";
     public decimal Ucret { get; set; }
@@ -47,24 +45,23 @@ public class RandevuDto
     public string? MuayeneNotu { get; set; }
 }
 
-public class HizmetIstatistikDto
-{
+public class HizmetIstatistikDto{
     public string HizmetAdi { get; set; } = "";
     public int RandevuSayisi { get; set; }
     public decimal Gelir { get; set; }
 }
-public class AsiDto
-{
+
+
+public class AsiDto{
     public int Id { get; set; }
     public string AsiAdi { get; set; } = "";
     public DateOnly YapilmaTarihi { get; set; }
     public DateOnly? SonrakiDozTarihi { get; set; }
 }
 
-public class AsiTakvimiDto
-{
+public class AsiTakvimiDto{
     public int EvcilHayvanId { get; set; }
-    public string EvcilHayvanAdi { get; set; } = "";
+     public string EvcilHayvanAdi { get; set; } = "";
     public List<AsiDto> GecmisAsilar { get; set; } = new();     
     public List<AsiDto> YaklasanAsilar { get; set; } = new();    
 }

@@ -18,8 +18,7 @@ public class EvcilHayvanlarApiController : ControllerBase
 
     
     [HttpGet("{id:int}/asilar")]
-    public async Task<ActionResult<AsiTakvimiDto>> AsiTakvimi(int id)
-    {
+    public async Task<ActionResult<AsiTakvimiDto>> AsiTakvimi(int id){
         var sonuc = await _hayvanServisi.AsiTakvimiGetirAsync(id, KullaniciBilgisi.Olustur(User));
         if (sonuc == null) return NotFound(new { mesaj = "Evcil hayvan bulunamadı." });
 

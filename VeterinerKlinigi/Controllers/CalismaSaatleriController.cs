@@ -16,8 +16,7 @@ public class CalismaSaatleriController : Controller
     }
 
    
-    private async Task SecenekleriHazirla(int? seciliVeterinerId = null)
-    {
+    private async Task SecenekleriHazirla(int? seciliVeterinerId = null){
         var veterinerHekimler = await _veritabani.Veterinerler
             .OrderBy(veterinerKaydi => veterinerKaydi.AdSoyad)
             .ToListAsync();

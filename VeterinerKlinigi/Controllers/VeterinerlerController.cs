@@ -66,7 +66,7 @@ public class VeterinerlerController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(VeterinerOlusturViewModel formBilgileri)
     {
-        // Seçilen klinik gerçekten var mı?
+       
         bool klinikVar = await _veritabani.Klinikler.AnyAsync(klinik => klinik.Id == formBilgileri.KlinikId);
         if (!klinikVar)
         {

@@ -82,22 +82,20 @@ public class HesapController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Giris(GirisViewModel girisBilgileri, string? returnUrl = null)
-    {
+    public async Task<IActionResult> Giris(GirisViewModel girisBilgileri, string? returnUrl = null){
         ViewData["ReturnUrl"] = returnUrl;
+       
         if (!ModelState.IsValid) return View(girisBilgileri);
 
-        var sonuc = await _girisYoneticisi.PasswordSignInAsync(
+           var sonuc = await _girisYoneticisi.PasswordSignInAsync(
             girisBilgileri.Eposta,
             girisBilgileri.Sifre,
             girisBilgileri.BeniHatirla,
             lockoutOnFailure: false);
 
-        if (sonuc.Succeeded)
-        {
+        if (sonuc.Succeeded){
 
-            if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
-            {
+            if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl)){
                 return LocalRedirect(returnUrl);
             }
             return RedirectToAction("Index", "Home");
@@ -118,14 +116,14 @@ public class HesapController : Controller
     }
 
 
-    public IActionResult ErisimEngellendi()
-    {
+    
+      public IActionResult ErisimEngellendi(){
         return View();
     }
 
 
-    private static string HataMesajiniCevir(IdentityError hata) => hata.Code switch
-    {
+    private static string HataMesajiniCevir(IdentityError hata) => hata.Code switch {
+       
         "DuplicateUserName" or "DuplicateEmail" => "Bu e-posta adresiyle zaten bir hesap var.",
         "InvalidEmail" or "InvalidUserName" => "Geçerli bir e-posta adresi giriniz.",
         "PasswordTooShort" => "Şifre çok kısa.",

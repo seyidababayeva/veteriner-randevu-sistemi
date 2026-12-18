@@ -132,18 +132,17 @@ public class EvcilHayvanlarController : Controller
    
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(int id, [Bind("Id,Ad,Tur,Irk,DogumTarihi,Kilo")] EvcilHayvan hayvan)
-    {
+    public async Task<IActionResult> Edit(int id, [Bind("Id,Ad,Tur,Irk,DogumTarihi,Kilo")] EvcilHayvan hayvan){
+       
         if (id != hayvan.Id) return NotFound();
 
         ModelState.Remove(nameof(EvcilHayvan.SahipId));  
         DogumTarihiniKontrolEt(hayvan);
 
-        if (ModelState.IsValid)
-        {
+        if (ModelState.IsValid){
             
-            var mevcutHayvan = await ErisilebilirHayvanlar()
-                .FirstOrDefaultAsync(hayvanKaydi => hayvanKaydi.Id == id);
+            
+            var mevcutHayvan = await ErisilebilirHayvanlar() .FirstOrDefaultAsync(hayvanKaydi => hayvanKaydi.Id == id);
             if (mevcutHayvan == null) return NotFound();
 
             mevcutHayvan.Ad = hayvan.Ad;
@@ -174,20 +173,18 @@ public class EvcilHayvanlarController : Controller
 
     [HttpPost, ActionName("Delete")]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> DeleteConfirmed(int id)
-    {
+    
+    public async Task<IActionResult> DeleteConfirmed(int id) {
         var hayvan = await ErisilebilirHayvanlar()
             .FirstOrDefaultAsync(hayvanKaydi => hayvanKaydi.Id == id);
         if (hayvan == null) return RedirectToAction(nameof(Index));
 
-        try
-        {
+        try {
             _veritabani.EvcilHayvanlar.Remove(hayvan);
             await _veritabani.SaveChangesAsync();
             return RedirectToAction(nameof(Index));
         }
-        catch (DbUpdateException)
-        {
+        catch (DbUpdateException){
             
             _veritabani.Entry(hayvan).State = EntityState.Unchanged;
             ViewData["Hata"] = "Bu evcil hayvanın randevuları olduğu için silinemez.";

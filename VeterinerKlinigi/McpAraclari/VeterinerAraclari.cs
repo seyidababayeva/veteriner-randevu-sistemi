@@ -10,8 +10,7 @@ using VeterinerKlinigi.Servisler;
 
 namespace VeterinerKlinigi.McpAraclari;
 
-public class HizmetOzetiDto
-{
+public class HizmetOzetiDto{
     public int Id { get; set; }
     public string Ad { get; set; } = "";
     public string KlinikAdi { get; set; } = "";
@@ -20,12 +19,11 @@ public class HizmetOzetiDto
 }
 
 [McpServerToolType]
-public class VeterinerAraclari
-{
+public class VeterinerAraclari{
     private readonly VeterinerDbContext _veritabani;
     private readonly RandevuServisi _randevuServisi;
     private readonly HayvanServisi _hayvanServisi;
-    private readonly IHttpContextAccessor _baglamErisimi;
+     private readonly IHttpContextAccessor _baglamErisimi;
 
     public VeterinerAraclari(
         VeterinerDbContext veritabani,
@@ -33,8 +31,8 @@ public class VeterinerAraclari
         HayvanServisi hayvanServisi,
         IHttpContextAccessor baglamErisimi)
     {
-        _veritabani = veritabani;
-        _randevuServisi = randevuServisi;
+         _veritabani = veritabani;
+         _randevuServisi = randevuServisi;
         _hayvanServisi = hayvanServisi;
         _baglamErisimi = baglamErisimi;
     }
@@ -55,15 +53,13 @@ public class VeterinerAraclari
 
     [McpServerTool(Name = "hizmetleri_listele")]
     [Description("Kliniklerde sunulan hizmetleri listeler (herkese açık bilgi). Diğer araçlar için gereken hizmet numaralarını buradan alınır.")]
-    public async Task<List<HizmetOzetiDto>> HizmetleriListele(ClaimsPrincipal? kullanici)
-    {
+    public async Task<List<HizmetOzetiDto>> HizmetleriListele(ClaimsPrincipal? kullanici){
         KullaniciyiBul(kullanici);
 
         return await _veritabani.Hizmetler
             .OrderBy(hizmetKaydi => hizmetKaydi.Klinik!.Ad)
             .ThenBy(hizmetKaydi => hizmetKaydi.Ad)
-            .Select(hizmetKaydi => new HizmetOzetiDto
-            {
+            .Select(hizmetKaydi => new HizmetOzetiDto{
                 Id = hizmetKaydi.Id,
                 Ad = hizmetKaydi.Ad,
                 KlinikAdi = hizmetKaydi.Klinik!.Ad,
@@ -162,26 +158,30 @@ public class VeterinerAraclari
     {
         var girisYapan = KullaniciyiBul(kullanici);
 
-        if (girisYapan.VeterinerMi && !girisYapan.AdminMi)
-        {
+        if (girisYapan.VeterinerMi && !girisYapan.AdminMi){
             throw new McpException("Veteriner hesabıyla randevu oluşturulamaz. Üye veya admin anahtarı kullanın.");
         }
 
         string[] gecerliBicimler = { "yyyy-MM-dd'T'HH:mm", "yyyy-MM-dd HH:mm" };
         if (!DateTime.TryParseExact(baslangicZamani, gecerliBicimler, CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime baslangic))
         {
+          
             throw new McpException("Başlangıç zamanı yyyy-MM-ddTHH:mm biçiminde olmalı. Örnek: 2026-12-21T10:00");
         }
 
-        var hayvanlar = await _hayvanServisi.HayvanlariAdlaBulAsync(hayvanAdi ?? "", girisYapan);
-        if (hayvanlar.Count == 0)
-        {
+           var hayvanlar = await _hayvanServisi.HayvanlariAdlaBulAsync(hayvanAdi ?? "", girisYapan);
+        
+        if (hayvanlar.Count == 0){
+           
             throw new McpException($"'{hayvanAdi}' adında, erişebildiğiniz bir evcil hayvan bulunamadı.");
         }
         if (hayvanlar.Count > 1)
         {
             throw new McpException($"'{hayvanAdi}' adında birden fazla hayvan var. Hangisi olduğunu netleştirin.");
         }
+
+
+
 
         var istek = new RandevuIstegi
         {
@@ -192,7 +192,7 @@ public class VeterinerAraclari
         };
 
   
-        var sonuc = await _randevuServisi.RandevuOlusturAsync(istek, girisYapan.Id, girisYapan.AdminMi);
+         var sonuc = await _randevuServisi.RandevuOlusturAsync(istek, girisYapan.Id, girisYapan.AdminMi);
 
         if (!sonuc.Basarili)
         {

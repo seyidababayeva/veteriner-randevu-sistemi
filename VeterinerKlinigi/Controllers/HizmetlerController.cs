@@ -6,17 +6,14 @@ using VeterinerKlinigi.Models;
 using VeterinerKlinigi.Data;
 
 [Authorize(Roles = Roller.Admin)]
-public class HizmetlerController : Controller
-{
+public class HizmetlerController : Controller{
     private readonly VeterinerDbContext _veritabani;
 
-    public HizmetlerController(VeterinerDbContext veritabani)
-    {
+    public HizmetlerController(VeterinerDbContext veritabani){
         _veritabani = veritabani;
     }
 
-    private void KlinikSecenekleriniHazirla(int? seciliKlinikId = null)
-    {
+    private void KlinikSecenekleriniHazirla(int? seciliKlinikId = null){
         ViewData["KlinikSecenekleri"] = new SelectList(_veritabani.Klinikler, "Id", "Ad", seciliKlinikId);
     }
 
@@ -61,8 +58,8 @@ public class HizmetlerController : Controller
     {
         if (id == null) return NotFound();
 
-        // FindAsync: primary key (Id) ile hızlıca kayıt bulur.
-        var hizmet = await _veritabani.Hizmetler.FindAsync(id);
+        
+          var hizmet = await _veritabani.Hizmetler.FindAsync(id);
         if (hizmet == null) return NotFound();
 
         KlinikSecenekleriniHazirla(hizmet.KlinikId);
@@ -76,8 +73,8 @@ public class HizmetlerController : Controller
     {
         if (id != hizmet.Id) return NotFound();
 
-        if (ModelState.IsValid)
-        {
+        if (ModelState.IsValid) {
+           
             try
             {
                 _veritabani.Update(hizmet);

@@ -2,9 +2,9 @@
 
 namespace VeterinerKlinigi.ViewModels;
 
-public class GirisViewModel
-{
-    [Required(ErrorMessage = "E-posta zorunludur.")]
+public class GirisViewModel{
+   
+    [Required(ErrorMessage = "E-posta zorunludur.")]//e posta 
     [Display(Name = "E-posta")]
     public string Eposta { get; set; } = string.Empty;
 

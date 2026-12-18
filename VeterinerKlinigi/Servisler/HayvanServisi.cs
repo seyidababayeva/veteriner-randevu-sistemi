@@ -16,27 +16,26 @@ public class HayvanServisi
 
     public IQueryable<EvcilHayvan> ErisilebilirHayvanlar(KullaniciBilgisi kullanici)
     {
+
         IQueryable<EvcilHayvan> sorgu = _veritabani.EvcilHayvanlar.Include(hayvanKaydi => hayvanKaydi.Sahip);
 
-        if (kullanici.AdminMi) return sorgu;
+         if (kullanici.AdminMi) return sorgu;
 
-        string kullaniciId = kullanici.Id;
+         string kullaniciId = kullanici.Id;
 
-        if (kullanici.VeterinerMi)
-        {
-            return sorgu.Where(hayvanKaydi =>
-                _veritabani.Randevular.Any(randevuKaydi =>
-                    randevuKaydi.EvcilHayvanId == hayvanKaydi.Id &&
-                    randevuKaydi.Veteriner!.KullaniciId == kullaniciId));
+        if (kullanici.VeterinerMi){
+            return sorgu.Where(hayvanKaydi => _veritabani.Randevular.Any(randevuKaydi => randevuKaydi.EvcilHayvanId == hayvanKaydi.Id && randevuKaydi.Veteriner!.KullaniciId == kullaniciId));
         }
+
 
         return sorgu.Where(hayvanKaydi => hayvanKaydi.SahipId == kullaniciId);
     }
 
+
+
     public async Task<AsiTakvimiDto?> AsiTakvimiGetirAsync(int evcilHayvanId, KullaniciBilgisi kullanici)
     {
-        var hayvan = await ErisilebilirHayvanlar(kullanici)
-            .FirstOrDefaultAsync(hayvanKaydi => hayvanKaydi.Id == evcilHayvanId);
+        var hayvan = await ErisilebilirHayvanlar(kullanici) .FirstOrDefaultAsync(hayvanKaydi => hayvanKaydi.Id == evcilHayvanId);
         if (hayvan == null) return null;
 
         return await AsiTakvimiOlusturAsync(hayvan);
@@ -46,10 +45,7 @@ public class HayvanServisi
     {
         string aranan = hayvanAdi.Trim();
 
-        return await ErisilebilirHayvanlar(kullanici)
-            .Where(hayvanKaydi => EF.Functions.ILike(hayvanKaydi.Ad, aranan))
-            .OrderBy(hayvanKaydi => hayvanKaydi.Id)
-            .ToListAsync();
+        return await ErisilebilirHayvanlar(kullanici) .Where(hayvanKaydi => EF.Functions.ILike(hayvanKaydi.Ad, aranan)).OrderBy(hayvanKaydi => hayvanKaydi.Id).ToListAsync();
     }
 
     public async Task<AsiTakvimiDto> AsiTakvimiOlusturAsync(EvcilHayvan hayvan)
@@ -60,6 +56,7 @@ public class HayvanServisi
             .Where(asiKaydi => asiKaydi.EvcilHayvanId == hayvan.Id)
             .ToListAsync();
 
+       
         return new AsiTakvimiDto
         {
             EvcilHayvanId = hayvan.Id,
@@ -71,11 +68,7 @@ public class HayvanServisi
                 .Select(AsiDtosunaCevir)
                 .ToList(),
 
-            YaklasanAsilar = tumAsilar
-                .Where(asiKaydi => asiKaydi.SonrakiDozTarihi != null && asiKaydi.SonrakiDozTarihi >= bugun)
-                .OrderBy(asiKaydi => asiKaydi.SonrakiDozTarihi)
-                .Select(AsiDtosunaCevir)
-                .ToList()
+            YaklasanAsilar = tumAsilar .Where(asiKaydi => asiKaydi.SonrakiDozTarihi != null && asiKaydi.SonrakiDozTarihi >= bugun) .OrderBy(asiKaydi => asiKaydi.SonrakiDozTarihi) .Select(AsiDtosunaCevir).ToList()
         };
     }
 
@@ -83,10 +76,12 @@ public class HayvanServisi
     {
         return new AsiDto
         {
+
             Id = asiKaydi.Id,
             AsiAdi = asiKaydi.AsiAdi,
             YapilmaTarihi = asiKaydi.YapilmaTarihi,
             SonrakiDozTarihi = asiKaydi.SonrakiDozTarihi
+
         };
     }
 }
